@@ -21,7 +21,9 @@ if (!rgpd_payment_same_origin()) payment_fail('Origine du formulaire invalide.',
 
 try {
     rgpd_payment_cleanup();
-    $provider=(string)($_POST['payment_provider']??'stancer');
+    require_once '/home/sc1leja3715/public_html/lepotager.org/paiement/includes/checkout-policy.php';
+    $provider=(string)($_POST['payment_provider']??(lpw_stancer_new_checkout_allowed()?'stancer':'paypal'));
+    if($provider==='stancer'&&!lpw_stancer_new_checkout_allowed())throw new DomainException('Les nouveaux règlements Stancer sont suspendus. Vous pouvez nous envoyer une demande sans paiement.');
     if(!in_array($provider,['paypal','stancer'],true))throw new InvalidArgumentException('Moyen de paiement inconnu.');
     if($provider==='paypal'){
         require_once '/home/sc1leja3715/public_html/lepotager.org/paiement/includes/product-paypal.php';

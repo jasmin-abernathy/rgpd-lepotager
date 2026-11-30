@@ -37,6 +37,7 @@
   let lastFocused = null;
   let journeyMode = 'guide';
   let paymentRedirecting = false;
+  const checkoutAvailable=document.getElementById('rgpdCheckoutAvailable')?.value==='1';
 
   function syncModalViewport() {
     if (modal.hidden) return;
@@ -58,7 +59,7 @@
   function resetPaymentActions() {
     paymentRedirecting = false;
     if (wizardActions) wizardActions.hidden = false;
-    if (switchJourney) switchJourney.hidden = false;
+    if (switchJourney) switchJourney.hidden = !checkoutAvailable;
     if (payDiagnostic) {
       payDiagnostic.disabled = false;
       payDiagnostic.removeAttribute('aria-busy');
@@ -66,7 +67,7 @@
   }
 
   function setJourney(mode) {
-    journeyMode = mode === 'direct' ? 'direct' : 'guide';
+    journeyMode = checkoutAvailable && mode === 'direct' ? 'direct' : 'guide';
     journeyModeField.value = journeyMode;
     resetPaymentActions();
     status.className = 'form-status';
@@ -75,7 +76,7 @@
     wizardTitle.textContent = direct ? 'Réserver le diagnostic personnalisé à 150 €.' : 'Trouvons la formule qui correspond à votre besoin.';
     journeyHint.textContent = direct
       ? 'Sans questionnaire : renseignez vos coordonnées et votre facturation, puis payez en sécurité. Aucun abonnement.'
-      : 'Conseil gratuit : quatre étapes de questions, puis une demande sans paiement. Le diagnostic à 150 € reste facultatif.';
+      : 'Conseil gratuit : quatre étapes de questions, puis une demande sans paiement.';
     switchJourney.textContent = direct
       ? 'Je préfère être conseillé gratuitement sur mon forfait →'
       : 'Je préfère réserver directement le diagnostic à 150 € →';
@@ -89,7 +90,7 @@
     form.querySelector('[name="privacy_ack"]').required = direct;
     finalStepHeading.textContent = direct ? 'Vos coordonnées pour réserver' : 'Recevez une proposition pour votre situation';
     finalStepHelp.textContent = direct
-      ? 'Ce diagnostic coûte 150 € en paiement unique. Indiquez vos coordonnées et votre facturation avant d’accéder à Stancer.'
+      ? 'Ce diagnostic coûte 150 € en paiement unique. Indiquez vos coordonnées et votre facturation avant d’accéder au paiement sécurisé.'
       : 'Votre questionnaire et sa recommandation seront joints automatiquement. Entrez simplement votre e-mail pour demander une proposition, sans acompte.';
     form.querySelectorAll('[data-payment-required]').forEach(field => {
       field.required = false;
@@ -193,7 +194,7 @@
     prev.hidden = direct || current === 0;
     next.hidden = direct || finalStep;
     submit.hidden = direct || !finalStep;
-    if (payDiagnostic) payDiagnostic.hidden = !direct || !finalStep;
+    if (payDiagnostic) payDiagnostic.hidden = !checkoutAvailable || !direct || !finalStep;
     if (wizardActions) wizardActions.classList.toggle('is-final', finalStep);
 
     // Chaque étape repart du début de la fenêtre scrollable, sans remonter la page du fond.
@@ -389,7 +390,7 @@
 
   if (payDiagnostic) {
     payDiagnostic.addEventListener('click', () => {
-      if (paymentRedirecting || current !== steps.length - 1) return;
+      if (!checkoutAvailable || paymentRedirecting || current !== steps.length - 1) return;
       if (!validateFinalContact()) return;
       try {
         buildResult();
@@ -431,7 +432,7 @@
         status.className = 'form-status error';
         status.textContent = 'Impossible d’ouvrir le paiement. Aucun règlement n’a été effectué. Réessayez ou envoyez votre demande gratuitement.';
         resetPaymentActions();
-        if (switchJourney) switchJourney.hidden = false;
+        if (switchJourney) switchJourney.hidden = !checkoutAvailable;
       }
     });
   }

@@ -55,8 +55,9 @@
                 <div class="diagnostic-payment-note" id="paidNote" hidden>
                     <strong>Diagnostic personnalisé · 150 €</strong>
                     <span>Paiement ponctuel sécurisé. Après confirmation, deux factures distinctes de 75 € sont préparées : une Prestadmin et une Le Potager du Web. Aucun abonnement ni prélèvement récurrent.</span>
-                    <?php $rgpdPaypal=false;try{require_once '/home/sc1leja3715/public_html/lepotager.org/paiement/includes/product-paypal.php';$rgpdPaypal=lpw_product_paypal_enabled('rgpd');}catch(Throwable $e){}?>
-                    <?php if($rgpdPaypal):?><fieldset class="rgpd-provider"><legend>Moyen de paiement</legend><label><input type="radio" name="payment_provider" value="stancer" checked> Carte bancaire (Stancer)</label><label><input type="radio" name="payment_provider" value="paypal"> PayPal</label></fieldset><?php endif;?>
+                    <?php $rgpdPaypal=false;$rgpdStancer=false;try{require_once '/home/sc1leja3715/public_html/lepotager.org/paiement/includes/product-paypal.php';require_once '/home/sc1leja3715/public_html/lepotager.org/paiement/includes/checkout-policy.php';$rgpdPaypal=lpw_product_paypal_enabled('rgpd');$rgpdStancer=lpw_stancer_new_checkout_allowed();}catch(Throwable $e){}?>
+                    <input type="hidden" id="rgpdCheckoutAvailable" value="<?=($rgpdPaypal||$rgpdStancer)?'1':'0'?>">
+                    <?php if($rgpdPaypal||$rgpdStancer):?><fieldset class="rgpd-provider"><legend>Moyen de paiement</legend><?php if($rgpdStancer):?><label><input type="radio" name="payment_provider" value="stancer" <?=!$rgpdPaypal?'checked':''?>> Carte bancaire (Stancer)</label><?php endif;?><?php if($rgpdPaypal):?><label><input type="radio" name="payment_provider" value="paypal" checked> PayPal</label><?php endif;?></fieldset><?php else:?><p>La réservation en ligne est temporairement suspendue. Vous pouvez envoyer une demande gratuite.</p><?php endif;?>
                 </div>
 
                 <div id="formStatus" class="form-status" role="status" aria-live="polite"></div>
@@ -72,6 +73,6 @@
     </section>
 </div>
 
-<script src="assets/app.js?v=20261130-paypal1" defer></script>
+<script src="assets/app.js?v=20261130-paypal2" defer></script>
 </body>
 </html>
