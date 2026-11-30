@@ -166,7 +166,7 @@ function rgpd_invoice_rows(array $issuer, string $number, string $issuerKey, str
     $rows[] = ['text' => rgpd_invoice_cp1252('Montant HT : ' . rgpd_invoice_money($amounts['net_cents'])), 'size' => 10, 'gap' => 14];
     $rows[] = ['text' => rgpd_invoice_cp1252($amounts['vat_label'] . ($amounts['vat_cents'] > 0 ? ' Montant TVA : ' . rgpd_invoice_money($amounts['vat_cents']) : '')), 'size' => 9, 'gap' => 14];
     $rows[] = ['text' => rgpd_invoice_cp1252('TOTAL : ' . rgpd_invoice_money($amounts['gross_cents'])), 'size' => 14, 'gap' => 20];
-    $rows[] = ['text' => rgpd_invoice_cp1252('Réglé par carte via Stancer dans la commande commune le ' . $date . '.'), 'size' => 9, 'gap' => 14];
+    $rows[] = ['text' => rgpd_invoice_cp1252('Réglé '.(($record['provider']??'stancer')==='paypal'?'via PayPal':'par carte via Stancer').' dans la commande commune le ' . $date . '.'), 'size' => 9, 'gap' => 14];
     $rows[] = ['text' => rgpd_invoice_cp1252('Net à payer : 0,00 € · Escompte : néant.'), 'size' => 9, 'gap' => 14];
 
     if (trim((string)($record['company'] ?? '')) !== '' || !empty($record['billing_siren'])) {

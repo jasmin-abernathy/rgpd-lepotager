@@ -110,6 +110,15 @@ function rgpd_payment_write(string $id, array $record): void
     @chmod($path, 0600);
 }
 
+/** Serialize an existing dossier's creation, confirmation and invoice generation. */
+function rgpd_payment_lock(string $id) {
+    rgpd_payment_storage_ready();
+    $old=umask(0077);
+    try{$lock=fopen(rgpd_payment_record_path($id).'.lock','c');}finally{umask($old);}
+    if(!$lock||!flock($lock,LOCK_EX)){if(is_resource($lock))fclose($lock);throw new RuntimeException('Dossier indisponible.');}
+    return $lock;
+}
+
 function rgpd_payment_cleanup(): void
 {
     rgpd_payment_storage_ready();
@@ -117,7 +126,8 @@ function rgpd_payment_cleanup(): void
     foreach (glob(RGPD_PAYMENT_STORAGE . '/RGPD-*.json') ?: [] as $path) {
         if (!is_file($path) || filemtime($path) >= $limit) continue;
         $data = json_decode((string)@file_get_contents($path), true);
-        if (is_array($data) && ($data['status'] ?? '') === 'paid') continue;
+        // Keep unresolved PayPal reservations until the provider confirms a terminal state.
+        if (is_array($data) && (($data['status'] ?? '') === 'paid' || (($data['provider']??'')==='paypal'&&($data['status']??'')!=='payment_failed'))) continue;
         @unlink($path);
     }
 }

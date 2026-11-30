@@ -12,7 +12,7 @@ header('Cache-Control: private, no-store, no-cache, must-revalidate, max-age=0')
 function payment_fail(string $message, int $status = 400): never
 {
     http_response_code($status);
-    ?><!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Paiement indisponible — RGPD au propre</title><link rel="stylesheet" href="assets/style.css?v=4"></head><body><main class="payment-page"><div class="shell"><section class="payment-card"><span class="payment-state error">Paiement non lancé</span><h1>Le paiement n’a pas démarré.</h1><p><?=htmlspecialchars($message, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8')?></p><p><a class="button" href="./#diagnostic-direct">Reprendre ma réservation</a></p></section></div></main></body></html><?php
+    ?><!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Paiement indisponible — RGPD au propre</title><link rel="stylesheet" href="assets/style.css?v=4"></head><body><main class="payment-page"><div class="shell"><section class="payment-card"><span class="payment-state error">Règlement à vérifier</span><h1>Le paiement n’a pas pu être confirmé.</h1><p><?=htmlspecialchars($message, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8')?></p><p><a class="button" href="./#diagnostic-direct">Reprendre ma réservation</a></p></section></div></main></body></html><?php
     exit;
 }
 
@@ -21,6 +21,12 @@ if (!rgpd_payment_same_origin()) payment_fail('Origine du formulaire invalide.',
 
 try {
     rgpd_payment_cleanup();
+    $provider=(string)($_POST['payment_provider']??'stancer');
+    if(!in_array($provider,['paypal','stancer'],true))throw new InvalidArgumentException('Moyen de paiement inconnu.');
+    if($provider==='paypal'){
+        require_once '/home/sc1leja3715/public_html/lepotager.org/paiement/includes/product-paypal.php';
+        if(!lpw_product_paypal_enabled('rgpd'))throw new DomainException('PayPal indisponible pour le moment.');
+    }
 
     if ((string)($_POST['service'] ?? '') !== 'diagnostic-personnalise') throw new InvalidArgumentException('Prestation non disponible au paiement.');
     $journeyMode = (string)($_POST['journey_mode'] ?? 'guide');
@@ -55,8 +61,18 @@ try {
     }
     if (!in_array($source, ['prestadmin','potager','direct'], true)) $source = 'direct';
 
-    $id = 'RGPD-' . gmdate('Ymd') . '-' . bin2hex(random_bytes(10));
-    $state = bin2hex(random_bytes(24));
+    // Stable random identifier for retries of the same submitted form.
+    $nonce=is_string($_POST['checkout_nonce']??null)?$_POST['checkout_nonce']:'';
+    if($nonce!==''&&!preg_match('/^[a-f0-9]{48}$/D',$nonce))throw new InvalidArgumentException('Tentative de règlement invalide.');
+    $id='RGPD-'.gmdate('Ymd').'-'.($nonce!==''?substr(hash('sha256',$nonce),0,20):bin2hex(random_bytes(10)));
+    $lock=rgpd_payment_lock($id);
+    register_shutdown_function(static function()use($lock){if(is_resource($lock))fclose($lock);});
+    $old=rgpd_payment_read($id);
+    if($old){
+        if(!hash_equals(strtolower((string)($old['email']??'')),strtolower((string)$email)))throw new DomainException('Tentative de règlement déjà enregistrée.');
+        header('Location: '.RGPD_PAYMENT_RETURN_URL.'?d='.rawurlencode($id).'&state='.rawurlencode((string)$old['return_state']),true,303);exit;
+    }
+    $state=bin2hex(random_bytes(24));
     $returnUrl = RGPD_PAYMENT_RETURN_URL . '?d=' . rawurlencode($id) . '&state=' . rawurlencode($state);
 
     $record = [
@@ -78,11 +94,20 @@ try {
         'summary' => $summary,
         'recommendation' => $recommendation,
         'source' => $source,
+        'provider' => $provider,
         'payment_intent_id' => null,
         'payment_url' => null,
         'return_state' => $state,
     ];
     rgpd_payment_write($id, $record);
+    if($provider==='paypal'){
+        $order=lpw_product_paypal()->start('rgpd',$id,RGPD_PAYMENT_PRICE_CENTS,$returnUrl);
+        $record['status']='payment_started';
+        $record['paypal_order_id']=$order['remote_id'];
+        $record['payment_url']=$order['approval_url'];
+        rgpd_payment_write($id,$record);
+        header('Location: '.$order['approval_url'],true,303);exit;
+    }
 
     $intent = rgpd_payment_request('POST', '/payment_intents/', [
         'amount' => RGPD_PAYMENT_PRICE_CENTS,
