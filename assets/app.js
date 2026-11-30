@@ -354,7 +354,7 @@
     status.className = 'form-status';
     status.textContent = '';
     if (!validateCurrentStep()) {
-      return paymentError('Pour continuer vers Stancer, renseignez votre nom, votre e-mail et acceptez la politique de confidentialité.');
+      return paymentError('Pour continuer vers le paiement, renseignez votre nom, votre e-mail et acceptez la politique de confidentialité.');
     }
     const email = form.querySelector('[name="email"]');
     const privacy = form.querySelector('[name="privacy_ack"]');
@@ -394,7 +394,7 @@
       try {
         buildResult();
         status.className = 'form-status';
-        status.textContent = 'Redirection vers le paiement sécurisé Stancer…';
+        status.textContent = 'Redirection vers le paiement sécurisé…';
         paymentRedirecting = true;
         payDiagnostic.disabled = true;
         payDiagnostic.setAttribute('aria-busy', 'true');
@@ -407,6 +407,10 @@
         paymentForm.hidden = true;
 
         const data = new FormData(form);
+        if(!form.dataset.checkoutNonce){
+          form.dataset.checkoutNonce=Array.from(crypto.getRandomValues(new Uint8Array(24)),b=>b.toString(16).padStart(2,'0')).join('');
+        }
+        data.set('checkout_nonce',form.dataset.checkoutNonce);
         data.set('service', 'diagnostic-personnalise');
         data.set('journey_mode', journeyMode);
         if (journeyMode === 'direct') {
@@ -423,7 +427,7 @@
         // Call the native method explicitly in case a form control shadows "submit".
         HTMLFormElement.prototype.submit.call(paymentForm);
       } catch (error) {
-        console.error('Impossible de préparer la redirection Stancer.', error);
+        console.error('Impossible de préparer la redirection de paiement.', error);
         status.className = 'form-status error';
         status.textContent = 'Impossible d’ouvrir le paiement. Aucun règlement n’a été effectué. Réessayez ou envoyez votre demande gratuitement.';
         resetPaymentActions();
@@ -452,7 +456,7 @@
       // Ne transmettre que l'e-mail et les données du questionnaire en parcours gratuit.
       const payload = new FormData(form);
       ['name', 'company', 'phone', 'billing_address', 'billing_postcode',
-        'billing_city', 'billing_siren', 'message', 'privacy_ack'].forEach(name => payload.delete(name));
+        'billing_city', 'billing_siren', 'message', 'privacy_ack','payment_provider','checkout_nonce'].forEach(name => payload.delete(name));
       const response = await fetch(form.action, {
         method: 'POST',
         body: payload,

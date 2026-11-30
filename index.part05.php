@@ -54,7 +54,9 @@
 
                 <div class="diagnostic-payment-note" id="paidNote" hidden>
                     <strong>Diagnostic personnalisé · 150 €</strong>
-                    <span>Paiement ponctuel par carte via Stancer. Après confirmation, deux factures distinctes de 75 € sont préparées : une Prestadmin et une Le Potager du Web. Aucun abonnement ni prélèvement récurrent.</span>
+                    <span>Paiement ponctuel sécurisé. Après confirmation, deux factures distinctes de 75 € sont préparées : une Prestadmin et une Le Potager du Web. Aucun abonnement ni prélèvement récurrent.</span>
+                    <?php $rgpdPaypal=false;try{require_once '/home/sc1leja3715/public_html/lepotager.org/paiement/includes/product-paypal.php';$rgpdPaypal=lpw_product_paypal_enabled('rgpd');}catch(Throwable $e){}?>
+                    <?php if($rgpdPaypal):?><fieldset class="rgpd-provider"><legend>Moyen de paiement</legend><label><input type="radio" name="payment_provider" value="stancer" checked> Carte bancaire (Stancer)</label><label><input type="radio" name="payment_provider" value="paypal"> PayPal</label></fieldset><?php endif;?>
                 </div>
 
                 <div id="formStatus" class="form-status" role="status" aria-live="polite"></div>
@@ -70,6 +72,6 @@
     </section>
 </div>
 
-<script src="assets/app.js?v=8" defer></script>
+<script src="assets/app.js?v=20261130-paypal1" defer></script>
 </body>
 </html>

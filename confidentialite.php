@@ -45,7 +45,7 @@ header('Referrer-Policy: strict-origin-when-cross-origin');
       En cas de réservation payante, l'adresse de facturation, le code postal, la ville et, le cas échéant,
       le SIREN sont également recueillis. Un identifiant de commande et des références de paiement
       sont conservés pour vérifier le règlement et établir les factures. Les données de carte sont saisies
-      sur la page de paiement du prestataire Stancer, et non dans ce formulaire.
+      sur la page du prestataire de paiement choisi, et non dans ce formulaire.
     </p>
 
     <h2>Finalité</h2>
@@ -60,7 +60,7 @@ header('Referrer-Policy: strict-origin-when-cross-origin');
       une relation contractuelle. Une demande gratuite est transmise par e-mail sans enregistrement de son contenu
       dans une base de données du site. Pour une réservation payante, les informations nécessaires à la commande
       et à sa vérification sont aussi conservées dans des fichiers protégés hors de l'espace public de l'hébergement.
-      Les commandes non payées sont normalement supprimées de ce stockage après sept jours ; les commandes payées
+      Les commandes non payées sont normalement supprimées de ce stockage après sept jours, sauf lorsqu’une transaction encore incertaine doit être vérifiée ; les commandes payées
       et factures sont conservées selon les obligations comptables et légales applicables.
       Les échanges reçus par e-mail sont conservés au maximum deux ans à compter du dernier échange lorsqu'ils ne
       débouchent pas sur une relation contractuelle, sauf nécessité particulière ou obligation légale.
@@ -71,8 +71,7 @@ header('Referrer-Policy: strict-origin-when-cross-origin');
       Les destinataires sont Prestadmin et Le Potager du Web, dans la limite de leurs besoins respectifs.
       Le site et sa messagerie sont hébergés chez o2switch, qui peut traiter des journaux techniques
       nécessaires à la sécurité et au fonctionnement de ses services.
-      En cas de paiement par carte, Stancer intervient comme prestataire de paiement et traite les données
-      nécessaires à la transaction selon sa propre politique de confidentialité.
+      Stancer ou, lorsque ce moyen est proposé, PayPal intervient comme prestataire de paiement et traite les données nécessaires à la transaction selon sa propre politique de confidentialité.
       Les deux factures de 75 € sont établies après confirmation du paiement.
     </p>
 
@@ -97,7 +96,7 @@ header('Referrer-Policy: strict-origin-when-cross-origin');
       champ libre. Si de tels éléments sont nécessaires à une mission, un canal adapté sera convenu après le premier échange.
     </p>
 
-    <p><small>Version mise à jour le 29 octobre 2026. À réexaminer lors de toute évolution du paiement, du formulaire ou de l'hébergement.</small></p>
+    <p><small>Version mise à jour le 30 novembre 2026. À réexaminer lors de toute évolution du paiement, du formulaire ou de l'hébergement.</small></p>
   </div>
 </main>
 </body>
