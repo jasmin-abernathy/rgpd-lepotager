@@ -59,6 +59,31 @@ try {
     $state = bin2hex(random_bytes(24));
     $returnUrl = RGPD_PAYMENT_RETURN_URL . '?d=' . rawurlencode($id) . '&state=' . rawurlencode($state);
 
+    $record = [
+        'id' => $id,
+        'created_at' => time(),
+        'status' => 'payment_preparing',
+        'amount_cents' => RGPD_PAYMENT_PRICE_CENTS,
+        'service' => RGPD_PAYMENT_SERVICE,
+        'journey_mode' => $journeyMode,
+        'name' => $name,
+        'company' => $company,
+        'email' => (string)$email,
+        'phone' => $phone,
+        'billing_address' => $billingAddress,
+        'billing_postcode' => $billingPostcode,
+        'billing_city' => $billingCity,
+        'billing_siren' => $billingSiren,
+        'message' => $message,
+        'summary' => $summary,
+        'recommendation' => $recommendation,
+        'source' => $source,
+        'payment_intent_id' => null,
+        'payment_url' => null,
+        'return_state' => $state,
+    ];
+    rgpd_payment_write($id, $record);
+
     $intent = rgpd_payment_request('POST', '/payment_intents/', [
         'amount' => RGPD_PAYMENT_PRICE_CENTS,
         'currency' => 'eur',
@@ -77,34 +102,14 @@ try {
         throw new RuntimeException('Réponse de paiement invalide.');
     }
 
-    $record = [
-        'id' => $id,
-        'created_at' => time(),
-        'status' => 'payment_started',
-        'amount_cents' => RGPD_PAYMENT_PRICE_CENTS,
-        'service' => RGPD_PAYMENT_SERVICE,
-        'journey_mode' => $journeyMode,
-        'name' => $name,
-        'company' => $company,
-        'email' => (string)$email,
-        'phone' => $phone,
-        'billing_address' => $billingAddress,
-        'billing_postcode' => $billingPostcode,
-        'billing_city' => $billingCity,
-        'billing_siren' => $billingSiren,
-        'message' => $message,
-        'summary' => $summary,
-        'recommendation' => $recommendation,
-        'source' => $source,
-        'payment_intent_id' => $intentId,
-        'payment_url' => $url,
-        'return_state' => $state,
-    ];
-    rgpd_payment_write($id, $record);
+    $record['status']='payment_started';
+    $record['payment_intent_id']=$intentId;
+    $record['payment_url']=$url;
+    rgpd_payment_write($id,$record);
 
     header('Location: ' . $url, true, 303);
     exit;
 } catch (Throwable $e) {
     error_log('[RGPD paiement] ' . $e->getMessage());
-    payment_fail('La réservation n’a pas pu être préparée. Aucun paiement n’a été demandé. Vous pouvez réessayer depuis le diagnostic.');
+    payment_fail('La réservation n’a pas pu être confirmée. Vérifiez votre compte ou contactez-nous avant de recommencer.');
 }
