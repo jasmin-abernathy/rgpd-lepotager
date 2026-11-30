@@ -13,3 +13,13 @@ DirectoryIndex index.php
 <FilesMatch "(^\.|config\.php$|README.*$|^index\.part[0-9]+\.php$)">
     Require all denied
 </FilesMatch>
+
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  # Consolide les pages consultables vers leur URL HTTPS canonique.
+  RewriteCond %{REQUEST_METHOD} ^(?:GET|HEAD)$
+  RewriteCond %{REQUEST_URI} !^/\.well-known/(?:acme-challenge|pki-validation)(?:/|$) [NC]
+  RewriteCond %{HTTP_HOST} ^rgpd\.lepotager\.org(?::(?:80|443))?$ [NC]
+  RewriteCond %{HTTPS} !=on
+  RewriteRule ^ https://rgpd.lepotager.org%{REQUEST_URI} [R=301,L,NE]
+</IfModule>
