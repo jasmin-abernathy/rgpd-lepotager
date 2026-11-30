@@ -3,6 +3,13 @@ declare(strict_types=1);
 
 $config = require __DIR__ . '/config.php';
 require_once __DIR__ . '/includes/site-header.php';
+$rgpdPaypal=false;$rgpdStancer=false;
+try{
+    require_once '/home/sc1leja3715/public_html/lepotager.org/paiement/includes/product-paypal.php';
+    require_once '/home/sc1leja3715/public_html/lepotager.org/paiement/includes/checkout-policy.php';
+    $rgpdPaypal=lpw_product_paypal_enabled('rgpd');$rgpdStancer=lpw_stancer_new_checkout_allowed();
+}catch(Throwable $e){}
+$rgpdCheckout=$rgpdPaypal||$rgpdStancer;
 
 $allowedRefs = ['prestadmin', 'potager', 'direct'];
 $ref = strtolower((string)($_GET['ref'] ?? 'direct'));
@@ -88,9 +95,9 @@ header("Permissions-Policy: geolocation=(), microphone=(), camera=(), payment=()
                 </p>
                 <div class="hero-actions">
                     <button class="button js-open-diagnostic" data-journey="guide" type="button">Être conseillé sur mon forfait · gratuit</button>
-                    <button class="button button-ghost js-open-diagnostic" data-journey="direct" type="button">Réserver le diagnostic · 150 €</button>
+                    <?php if($rgpdCheckout):?><button class="button button-ghost js-open-diagnostic" data-journey="direct" type="button">Réserver le diagnostic · 150 €</button><?php endif;?>
                 </div>
-                <p class="microcopy">Deux possibilités : répondre à quelques questions pour recevoir une orientation sans payer, ou réserver directement un diagnostic personnalisé à 150 €. <a href="#offres">Voir les offres et leurs contenus</a>. Aucune donnée transmise avant votre validation.</p>
+                <p class="microcopy"><?php if($rgpdCheckout):?>Deux possibilités : répondre à quelques questions pour recevoir une orientation sans payer, ou réserver directement un diagnostic personnalisé à 150 €.<?php else:?>Répondez à quelques questions pour recevoir une orientation sans payer. La réservation en ligne du diagnostic personnalisé à 150 € est temporairement suspendue.<?php endif;?> <a href="#offres">Voir les offres et leurs contenus</a>. Aucune donnée transmise avant votre validation.</p>
             </div>
 
             <aside class="origin-card dual-card" aria-label="Répartition de l'accompagnement">

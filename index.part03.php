@@ -5,7 +5,7 @@
             </p>
 
             <p class="billing-note">
-                <strong>Réservation et facturation :</strong> vous pouvez demander gratuitement une orientation à partir du questionnaire ou réserver directement un diagnostic personnalisé à 150 €, avec paiement sécurisé en ligne. À la fin du questionnaire, le diagnostic payant reste facultatif. Après paiement confirmé, la commande est ventilée à parts égales : une facture de 75 € émise par <a class="provider-link admin-link" href="https://www.prestadmin57.fr" target="_blank" rel="noopener noreferrer">Prestadmin</a> et une facture de 75 € émise par <a class="provider-link potager-link" href="https://www.lepotager.org" target="_blank" rel="noopener noreferrer">Le Potager du Web</a>. Pour les packs, les deux entreprises restent indépendantes et émettent chacune leur propre devis/facture. Les suivis annuels ne sont pas proposés au paiement dans ce parcours.
+                <strong>Réservation et facturation :</strong> vous pouvez demander gratuitement une orientation à partir du questionnaire. <?php if($rgpdCheckout):?>Vous pouvez aussi réserver directement le diagnostic personnalisé à 150 €.<?php else:?>La réservation en ligne du diagnostic à 150 € est temporairement suspendue.<?php endif;?> Le diagnostic payant reste facultatif. Après paiement confirmé, la commande est ventilée à parts égales : une facture de 75 € émise par <a class="provider-link admin-link" href="https://www.prestadmin57.fr" target="_blank" rel="noopener noreferrer">Prestadmin</a> et une facture de 75 € émise par <a class="provider-link potager-link" href="https://www.lepotager.org" target="_blank" rel="noopener noreferrer">Le Potager du Web</a>. Pour les packs, les deux entreprises restent indépendantes et émettent chacune leur propre devis/facture. Les suivis annuels ne sont pas proposés au paiement dans ce parcours.
             </p>
         </div>
     </section>
@@ -82,7 +82,7 @@
                 <p class="eyebrow">Le Jardinier RGPD</p>
                 <h2 id="wizardTitle">Trouvons la formule qui correspond à votre besoin.</h2>
                 <p class="wizard-journey-hint" id="journeyHint">Orientation gratuite : quatre petites étapes, puis une demande sans paiement.</p>
-                <button class="wizard-switch text-button" type="button" id="switchJourney">Réserver directement le diagnostic à 150 € →</button>
+                <button class="wizard-switch text-button" type="button" id="switchJourney" <?=!$rgpdCheckout?'hidden':''?>>Réserver directement le diagnostic à 150 € →</button>
             </div>
             <p class="wizard-counter" id="wizardCounter" aria-live="polite">Étape <span id="stepNumber">1</span>/5</p>
         </div>

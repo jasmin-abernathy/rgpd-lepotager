@@ -111,8 +111,8 @@
                         <li>Orientation vers le bon pack si nécessaire</li>
                         <li>Paiement unique en ligne, sans abonnement</li>
                     </ul>
-                    <button class="text-button js-open-diagnostic" data-journey="direct" type="button">Réserver directement le diagnostic à 150 € →</button>
-                    <p class="microcopy">Sans questionnaire préalable : indiquez vos coordonnées et votre adresse de facturation, puis accédez au paiement sécurisé Stancer.</p>
+                    <?php if($rgpdCheckout):?><button class="text-button js-open-diagnostic" data-journey="direct" type="button">Réserver directement le diagnostic à 150 € →</button><?php else:?><button class="text-button js-open-diagnostic" data-journey="guide" type="button">Demander une proposition sans paiement →</button><?php endif;?>
+                    <p class="microcopy"><?php if($rgpdCheckout):?>Sans questionnaire préalable : indiquez vos coordonnées et votre adresse de facturation, puis accédez au paiement sécurisé.<?php else:?>La réservation en ligne est temporairement suspendue ; votre demande reste possible gratuitement.<?php endif;?></p>
                 </article>
 
                 <article class="price-card featured">
