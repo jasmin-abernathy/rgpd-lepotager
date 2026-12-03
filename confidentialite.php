@@ -42,7 +42,7 @@ header('Referrer-Policy: strict-origin-when-cross-origin');
       l'adresse e-mail, le téléphone lorsqu'il est fourni et le message libre.
       Une indication d'origine commerciale (« Prestadmin », « Potager » ou « accès direct ») accompagne également
       le message afin d'identifier le canal qui a amené la demande.
-      En cas de réservation payante, l'adresse de facturation, le code postal, la ville et, le cas échéant,
+      En cas de demande de devis ou de réservation payante, l'adresse de facturation, le code postal, la ville et, le cas échéant,
       le SIREN sont également recueillis. Un identifiant de commande et des références de paiement
       sont conservés pour vérifier le règlement et établir les factures. Les données de carte sont saisies
       sur la page du prestataire de paiement choisi, et non dans ce formulaire.
@@ -57,8 +57,8 @@ header('Referrer-Policy: strict-origin-when-cross-origin');
     <h2>Base et durée</h2>
     <p>
       Le traitement est réalisé pour répondre à une démarche initiée par la personne et préparer, le cas échéant,
-      une relation contractuelle. Une demande gratuite est transmise par e-mail sans enregistrement de son contenu
-      dans une base de données du site. Pour une réservation payante, les informations nécessaires à la commande
+      une relation contractuelle. Une demande simple est transmise par e-mail sans enregistrement de son contenu
+      dans une base de données du site. Si vous demandez deux devis, les coordonnées nécessaires à leur préparation sont placées dans une file privée puis enregistrées dans les deux outils Dolibarr des prestataires. Les coordonnées de la file sont retirées lorsque les deux brouillons sont créés ; les demandes à examiner restent accessibles aux prestataires pendant le traitement. Pour une réservation payante, les informations nécessaires à la commande
       et à sa vérification sont aussi conservées dans des fichiers protégés hors de l'espace public de l'hébergement.
       Les commandes non payées sont normalement supprimées de ce stockage après sept jours, sauf lorsqu’une transaction encore incertaine doit être vérifiée ; les commandes payées
       et factures sont conservées selon les obligations comptables et légales applicables.
@@ -96,7 +96,7 @@ header('Referrer-Policy: strict-origin-when-cross-origin');
       champ libre. Si de tels éléments sont nécessaires à une mission, un canal adapté sera convenu après le premier échange.
     </p>
 
-    <p><small>Version mise à jour le 30 novembre 2026. À réexaminer lors de toute évolution du paiement, du formulaire ou de l'hébergement.</small></p>
+    <p><small>Version mise à jour le 3 décembre 2026. À réexaminer lors de toute évolution du paiement, du formulaire ou de l'hébergement.</small></p>
   </div>
 </main>
 </body>

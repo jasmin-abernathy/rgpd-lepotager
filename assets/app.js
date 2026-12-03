@@ -18,6 +18,12 @@
   const wizardCounter = document.getElementById('wizardCounter');
   const wizardProgress = document.getElementById('wizardProgress');
   const paidDetails = document.getElementById('paidDetails');
+  const quoteOption = document.getElementById('quoteOption');
+  const quoteRequested = document.getElementById('quoteRequested');
+  const quoteSplit = document.getElementById('quoteSplit');
+  const quoteFollowupOption = document.getElementById('quoteFollowupOption');
+  const quoteFollowupLabel = document.getElementById('quoteFollowupLabel');
+  const billingFieldsHelp = document.getElementById('billingFieldsHelp');
   const paidPrivacy = document.getElementById('paidPrivacy');
   const paidNote = document.getElementById('paidNote');
   const freePrivacyNotice = document.getElementById('freePrivacyNotice');
@@ -37,6 +43,7 @@
   let lastFocused = null;
   let journeyMode = 'guide';
   let paymentRedirecting = false;
+  let quoteSubmitted = false;
   const checkoutAvailable=document.getElementById('rgpdCheckoutAvailable')?.value==='1';
 
   function syncModalViewport() {
@@ -83,6 +90,9 @@
     wizardCounter.hidden = direct;
     if (wizardProgress) wizardProgress.hidden = direct;
     paidDetails.hidden = !direct;
+    quoteOption.hidden = true;
+    quoteRequested.disabled = true;
+    billingFieldsHelp.textContent = 'Renseignez l’adresse, le code postal et la ville pour établir vos factures.';
     paidPrivacy.hidden = !direct;
     paidNote.hidden = !direct;
     freePrivacyNotice.hidden = direct;
@@ -129,6 +139,11 @@
   }
 
   function closeModal() {
+    if (quoteSubmitted) {
+      form.reset();
+      delete form.dataset.quoteNonce;
+      quoteSubmitted = false;
+    }
     modal.hidden = true;
     modal.style.removeProperty('--rgpd-visual-height');
     modal.style.removeProperty('--rgpd-visual-top');
@@ -297,6 +312,35 @@
     return parts.join('\n');
   }
 
+  function syncQuoteFields(r) {
+    const pack = journeyMode === 'guide' && r.code !== 'Diagnostic personnalisé 150 €';
+    quoteOption.hidden = !pack;
+    quoteRequested.disabled = !pack;
+    const quote = pack && quoteRequested.checked;
+    quoteFollowupOption.hidden = !quote;
+    quoteFollowupOption.querySelector('input').disabled = !quote;
+    if (pack) {
+      const complete = r.code === 'Pack Complet 990 €';
+      quoteSplit.textContent = complete ? 'Le Potager du Web : 650 € · Prestadmin : 340 € · Total : 990 €.' : 'Le Potager du Web : 450 € · Prestadmin : 240 € · Total : 690 €.';
+      quoteFollowupLabel.textContent = complete ? 'Je souhaite aussi une proposition de suivi Renforcé (540 €/an au total, en supplément).' : 'Je souhaite aussi une proposition de suivi Essentiel (310 €/an au total, en supplément).';
+    }
+    paidDetails.hidden = !quote;
+    form.querySelector('[name="name"]').required = quote;
+    form.querySelectorAll('[data-payment-required]').forEach(field => {
+      field.required = quote;
+      field.setAttribute('aria-required', quote ? 'true' : 'false');
+    });
+    finalStepHeading.textContent = quote ? 'Vos coordonnées pour les deux devis' : 'Recevez une proposition pour votre situation';
+    finalStepHelp.textContent = quote ? 'Renseignez vos coordonnées une seule fois. Les deux devis seront préparés puis transmis après vérification. Aucun paiement.' : 'Vos réponses et votre e-mail seront transmis sans acompte ni engagement.';
+    billingFieldsHelp.textContent = 'Adresse en France pour établir vos devis. Pour une adresse à l’étranger, décochez la demande de devis et envoyez une demande simple.';
+    submit.textContent = quote ? 'Demander mes deux devis · gratuit' : (pack ? 'Demander une proposition sans devis · gratuit' : 'Être recontacté pour ce diagnostic · gratuit');
+    return quote;
+  }
+
+  quoteRequested.addEventListener('change', () => {
+    if(journeyMode === 'guide' && current === steps.length - 1) syncQuoteFields(calculateRecommendation());
+  });
+
   function buildResult() {
     if (journeyMode === 'direct') {
       resultCard.innerHTML = `
@@ -311,9 +355,7 @@
       return;
     }
     const r = calculateRecommendation();
-    submit.textContent = r.code === 'Diagnostic personnalisé 150 €'
-      ? 'Être recontacté pour ce diagnostic · gratuit'
-      : 'Demander une proposition pour ce forfait · gratuit';
+    syncQuoteFields(r);
     resultCard.innerHTML = `
       <p class="eyebrow">Orientation indicative</p>
       <h3>${escapeHtml(r.title)}</h3>
@@ -408,6 +450,7 @@
         paymentForm.hidden = true;
 
         const data = new FormData(form);
+        ['quote_requested','quote_followup','quote_nonce'].forEach(name => data.delete(name));
         if(!form.dataset.checkoutNonce){
           form.dataset.checkoutNonce=Array.from(crypto.getRandomValues(new Uint8Array(24)),b=>b.toString(16).padStart(2,'0')).join('');
         }
@@ -439,6 +482,7 @@
 
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
+    if (quoteSubmitted || submit.disabled) return;
     if (journeyMode !== 'guide' || current !== steps.length - 1) return;
     if (!validateCurrentStep()) return;
     const email = form.querySelector('[name="email"]');
@@ -454,10 +498,17 @@
     submit.disabled = true;
 
     try {
-      // Ne transmettre que l'e-mail et les données du questionnaire en parcours gratuit.
       const payload = new FormData(form);
-      ['name', 'company', 'phone', 'billing_address', 'billing_postcode',
-        'billing_city', 'billing_siren', 'message', 'privacy_ack','payment_provider','checkout_nonce'].forEach(name => payload.delete(name));
+      const wantsQuote = !quoteOption.hidden && quoteRequested.checked;
+      ['privacy_ack','payment_provider','checkout_nonce'].forEach(name => payload.delete(name));
+      if(wantsQuote){
+        if(!form.dataset.quoteNonce)form.dataset.quoteNonce=Array.from(crypto.getRandomValues(new Uint8Array(24)),b=>b.toString(16).padStart(2,'0')).join('');
+        payload.set('quote_nonce',form.dataset.quoteNonce);
+        payload.set('quote_requested','1');
+      }else{
+        // La demande simple reste limitée à l'e-mail et au questionnaire.
+        ['name','company','phone','billing_address','billing_postcode','billing_city','billing_siren','message','quote_requested','quote_followup','quote_nonce'].forEach(name=>payload.delete(name));
+      }
       const response = await fetch(form.action, {
         method: 'POST',
         body: payload,
@@ -470,16 +521,21 @@
       }
 
       status.className = 'form-status success';
-      status.textContent = 'Merci ! Votre adresse et les réponses du questionnaire ont été transmises pour préparer une proposition. Aucun paiement effectué.';
+      status.textContent = data.quote ? 'Merci ! Votre demande de deux devis est enregistrée. Ils vous seront transmis après vérification. Aucun paiement effectué.' : 'Merci ! Votre adresse et les réponses du questionnaire ont été transmises pour préparer une proposition. Aucun paiement effectué.';
       submit.hidden = true;
       if (payDiagnostic) payDiagnostic.hidden = true;
       prev.hidden = true;
       switchJourney.hidden = true;
 
-      setTimeout(() => {
-        form.reset();
-        closeModal();
-      }, 2200);
+      if(data.quote){
+        quoteSubmitted=true;
+        quoteOption.hidden=true;
+      }else{
+        setTimeout(() => {
+          form.reset();
+          closeModal();
+        }, 2200);
+      }
     } catch (err) {
       status.className = 'form-status error';
       status.textContent = err.message || 'Une erreur est survenue. Vous pouvez aussi écrire directement à contact@lepotager.org.';

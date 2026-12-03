@@ -119,3 +119,10 @@ Les deux factures de 75 € sont donc émises **sans TVA**, avec la mention :
 > TVA non applicable, art. 293 B du CGI.
 
 Le générateur fixe ce régime directement pour Le Potager du Web et Prestadmin. Il n’attend plus de paramètre TVA dans la configuration privée.
+
+
+## Deux devis automatiques pour les packs RGPD
+
+Les demandes explicites de devis en fin de parcours sont mises en file privée dans `~/private/rgpd-quotes` (0700/0600), puis traitées par deux workers CLI distincts. L'orientation est recalculée côté serveur. Les montants des brouillons natifs Dolibarr sont fixés par prestataire : Essentiel 450 € Potager et 240 € Prestadmin ; Complet 650 € Potager et 340 € Prestadmin. La même référence RGPDQ relie les deux propositions. Aucun paiement, validation commerciale, facture ni envoi automatique de document. L'équipe vérifie le périmètre et transmet les deux devis validés. La demande simple reste accessible sans devis avec uniquement l'e-mail et le questionnaire. L'intérêt pour le suivi annuel est transmis sans chiffrage par prestataire tant que sa ventilation n'est pas convenue.
+
+`php tools/quote-worker.php potager check` et `php tools/quote-worker.php prestadmin check` vérifient les installations et la file. Le mode run traite les demandes réelles, pas les fixtures. Les brouillons sont idempotents par référence externe ; une identité existante incompatible est mise en revue sans fusion ni écrasement. Les deux bases, l'identité de chaque émetteur, la devise et la TVA sont contrôlées avant toute création.

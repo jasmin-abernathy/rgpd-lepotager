@@ -2,6 +2,8 @@
 declare(strict_types=1);
 
 $config = require __DIR__ . '/config.php';
+define('RGPD_QUOTE_BOOTSTRAP',true);
+require_once __DIR__.'/includes/quote-runtime.php';
 
 header('Content-Type: application/json; charset=utf-8');
 header('X-Content-Type-Options: nosniff');
@@ -94,6 +96,38 @@ if (strlen($summary) < 20 || $recommendation === '') {
 // Le visiteur demande lui-même à être recontacté. La notice d'information
 // est visible juste avant l'envoi ; aucun consentement marketing n'est demandé.
 
+$quoteRequested=($_POST['quote_requested']??'')==='1';
+$quoteRef=null;
+$quoteFollowup=false;
+if($quoteRequested){
+    if($origin===''||rtrim($origin,'/')!==$allowedOrigin)respond(403,['ok'=>false,'message'=>'Origine non autorisée.']);
+    $offer=rgpd_quote_recommend($_POST);
+    $catalog=rgpd_quote_catalog();
+    if(!isset($catalog[$offer??'']))respond(422,['ok'=>false,'message'=>'Ce parcours ne permet pas de préparer automatiquement les deux devis.']);
+    $address=clean((string)($_POST['billing_address']??''),220);
+    $zip=clean((string)($_POST['billing_postcode']??''),16);
+    $town=clean((string)($_POST['billing_city']??''),120);
+    $siren=preg_replace('/\s+/','',clean((string)($_POST['billing_siren']??''),14))??'';
+    if($name===''||$address===''||!preg_match('/^\d{5}$/D',$zip)||$town===''||($siren!==''&&!preg_match('/^\d{9}$/D',$siren)))
+        respond(422,['ok'=>false,'message'=>'Renseignez le nom, l’adresse en France, le code postal et la ville pour les devis. Le SIREN est facultatif.']);
+    $quoteFollowup=($_POST['quote_followup']??'')==='1';
+    $recommendation=$catalog[$offer]['label'].' '.($catalog[$offer]['total']/100).' €';
+    $payload=['offer'=>$offer,'name'=>$name,'company'=>$company,'email'=>(string)$email,'address'=>$address,'zip'=>$zip,'town'=>$town,'siren'=>$siren,'cms'=>(string)$_POST['cms'],'source'=>$source,'followup'=>$quoteFollowup];
+    try{
+        $quoteRef=rgpd_quote_id((string)($_POST['quote_nonce']??''));
+        $queued=rgpd_quote_enqueue($quoteRef,$payload);
+        if(!$queued['created'])respond(200,['ok'=>true,'quote'=>true,'reference'=>$quoteRef,'message'=>'Votre demande de deux devis est déjà enregistrée.']);
+    }catch(InvalidArgumentException|DomainException $e){
+        respond(409,['ok'=>false,'message'=>'Cette demande ne peut pas être enregistrée à nouveau. Contactez-nous si vous souhaitez la modifier.']);
+    }catch(Throwable $e){
+        error_log('[RGPD] Quote queue unavailable');
+        respond(503,['ok'=>false,'message'=>'La préparation des devis est temporairement indisponible. Réessayez ou envoyez une demande de contact sans devis.']);
+    }
+}else{
+    // The simple guidance request remains email-only.
+    $name='';$company='';$phone='';$message='';
+}
+
 $sourceLabel = match ($source) {
     'prestadmin' => 'PRESTADMIN',
     'potager' => 'POTAGER',
@@ -118,6 +152,14 @@ $body = "Nouvelle demande depuis rgpd.lepotager.org\n\n";
 $body .= "ORIGINE COMMERCIALE : {$sourceLabel}\n";
 $body .= "INTERLOCUTEUR PRINCIPAL : " . ($source === 'prestadmin' ? 'Prestadmin' : ($source === 'potager' ? 'Le Potager du Web' : 'Commun')) . "\n";
 $body .= "OBJET : demande gratuite de proposition, sans acompte ni commande.\n";
+if($quoteRef!==null){
+    $o=$catalog[$offer];
+    $body.="RÉFÉRENCE COMMUNE DES DEVIS : ".$quoteRef."\n";
+    $body.="Deux brouillons Dolibarr : Potager ".($o['potager']/100)." € ; Prestadmin ".($o['prestadmin']/100)." €. À vérifier avant validation et envoi.\n";
+    $body.="Adresse de devis : ".$address.", ".$zip." ".$town."\n";
+    if($siren!=='')$body.="SIREN : ".$siren."\n";
+    if($quoteFollowup)$body.="Suivi annuel souhaité : ".($o['followup']/100)." €/an au total, ventilation à confirmer. Non inclus dans les deux brouillons.\n";
+}
 $body .= "RECOMMANDATION DU PARCOURS : " . $recommendation . "\n\n";
 $body .= "CONTACT\n";
 $body .= "Nom : {$name}\n";
@@ -126,7 +168,7 @@ $body .= "E-mail : {$email}\n";
 $body .= "Téléphone : " . ($phone !== '' ? $phone : '—') . "\n\n";
 $body .= "RÉSUMÉ DU DIAGNOSTIC\n{$summary}\n\n";
 $body .= "MESSAGE LIBRE\n" . ($message !== '' ? $message : '—') . "\n\n";
-$body .= "Le formulaire n'enregistre pas cette demande dans une base de données du site.\n";
+$body .= $quoteRef!==null?"La demande de devis est transmise à une file privée pour préparation dans les deux Dolibarr.\n":"Le formulaire n'enregistre pas cette demande dans une base de données du site.\n";
 
 $headers = [
     'MIME-Version: 1.0',
@@ -144,6 +186,10 @@ $sent = @mail(
     implode("\r\n", $headers)
 );
 
+if (!$sent && $quoteRef!==null){
+    error_log('[RGPD] Quote notification unavailable; request retained');
+    respond(200,['ok'=>true,'quote'=>true,'reference'=>$quoteRef,'message'=>'Votre demande de deux devis est enregistrée.']);
+}
 if (!$sent) {
     respond(500, [
         'ok' => false,
@@ -151,4 +197,4 @@ if (!$sent) {
     ]);
 }
 
-respond(200, ['ok' => true, 'message' => 'Demande transmise.']);
+respond(200, $quoteRef!==null?['ok'=>true,'quote'=>true,'reference'=>$quoteRef,'message'=>'Votre demande de deux devis est enregistrée.']:['ok'=>true,'message'=>'Demande transmise.']);

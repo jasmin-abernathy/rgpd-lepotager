@@ -9,7 +9,7 @@ assert.match(js, /payDiagnostic\.hidden\s*=\s*!checkoutAvailable\s*\|\|\s*!direc
 assert.match(js, /status\.textContent = 'Redirection vers le paiement sécurisé…'/, 'click must display progress');
 assert.match(js, /return paymentError\('Complétez votre adresse de facturation/, 'failed billing validation must explain why');
 assert.match(js, /HTMLFormElement\.prototype\.submit\.call\(paymentForm\)/, 'payment must use native form submission');
-assert.match(html, /assets\/app\.js\?v=20261130-paypal2/, 'script cache version must change');
+assert.match(html, /assets\/app\.js\?v=20261203-devis1/, 'script cache version must change');
 console.log('Payment UI visibility, feedback, and checkout submission guards OK');
 
 const page = fs.readFileSync('index.part01.php', 'utf8');
@@ -31,7 +31,7 @@ assert.match(page, /assets\/style\.css\?v=20261130-paypal1/, 'new stylesheet ver
 const server = fs.readFileSync('contact.php', 'utf8');
 assert.match(html, /id="paidDetails" hidden/, 'paid-only fields hidden from free form');
 assert.match(html, /id="freePrivacyNotice"/, 'free-form information notice visible');
-assert.match(js, /submit\.textContent = r\.code/, 'guided CTA describes recommended package');
+assert.match(js, /submit\.textContent = quote \?/, 'guided CTA describes two-quote request');
 assert.match(js, /data\.delete\(name\)/, 'only questionnaire information sent with free request');
 assert.match(server, /if \(!\$email\)/, 'email is the only necessary contact detail for a free inquiry');
 assert.match(server, /strlen\(\$summary\) < 20/, 'free requests require questionnaire results');
@@ -60,3 +60,14 @@ assert.match(paymentPhp, /if\(!lpw_product_paypal_enabled\('rgpd'\)\)/, 'disable
 assert.match(paymentPhp, /!== 'diagnostic-personnalise'/, 'unapproved service cannot be charged');
 assert.match(js, /data\.set\('service', 'diagnostic-personnalise'\)/, 'only diagnostic direct payment');
 console.log('Provider policy, duplicate prevention and commercial scope guards OK');
+
+
+assert.match(html, /name="quote_requested" id="quoteRequested" value="1" checked/, 'explicit quote request for packs');
+assert.match(js, /const pack = journeyMode === 'guide' && r.code !== 'Diagnostic personnalisé 150 €'/, 'diagnostic remains separate');
+assert.match(js, /450 € · Prestadmin : 240 € · Total : 690 €/, 'essential split');
+assert.match(js, /650 € · Prestadmin : 340 € · Total : 990 €/, 'complete split');
+assert.match(js, /payload\.set\('quote_nonce',form\.dataset\.quoteNonce\)/, 'quote retry uses a stable nonce');
+assert.match(js, /if\(wantsQuote\)/, 'only quote requests send billing identity');
+assert.match(server, /rgpd_quote_recommend\(\$_POST\)/, 'server recomputes quote recommendation');
+assert.match(server, /rgpd_quote_enqueue\(\$quoteRef,\$payload\)/, 'quote queue used');
+console.log('Quote UI and server routing guards OK');

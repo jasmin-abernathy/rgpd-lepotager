@@ -7,6 +7,12 @@
                     Vos réponses sont reprises automatiquement dans la demande. Il suffit d’indiquer votre adresse e-mail : aucun acompte ni engagement.
                 </p>
 
+                <div class="diagnostic-payment-note" id="quoteOption" hidden>
+                    <label class="privacy-check"><input type="checkbox" name="quote_requested" id="quoteRequested" value="1" checked><span><strong>Je souhaite recevoir deux devis</strong><br>Une demande unique, un devis pour chaque prestataire, sans engagement.</span></label>
+                    <p class="question-help" id="quoteSplit"></p>
+                    <label class="privacy-check" id="quoteFollowupOption"><input type="checkbox" name="quote_followup" value="1"><span id="quoteFollowupLabel">Je souhaite également une proposition de suivi annuel.</span></label>
+                </div>
+
                 <div class="form-grid final-contact-grid">
                     <label class="full" id="contactEmailLabel">Adresse e-mail *
                         <input type="email" name="email" autocomplete="email" required maxlength="180">
@@ -23,8 +29,8 @@
                                 <input type="tel" name="phone" autocomplete="tel" maxlength="40">
                             </label>
                             <div class="full billing-fields" aria-labelledby="billing-fields-title">
-                        <strong id="billing-fields-title">Facturation · uniquement si vous payez en ligne</strong>
-                        <p>Renseignez l’adresse, le code postal et la ville avant de payer : ces champs sont facultatifs pour une demande sans règlement.</p>
+                        <strong id="billing-fields-title">Coordonnées de facturation</strong>
+                        <p id="billingFieldsHelp">Renseignez l’adresse, le code postal et la ville pour établir vos documents.</p>
                     </div>
                     <label class="full">Adresse de facturation
                         <input type="text" name="billing_address" autocomplete="street-address" maxlength="220" data-payment-required>
@@ -45,7 +51,7 @@
                     </div>
                 </div>
 
-                <p class="privacy-notice" id="freePrivacyNotice">En envoyant votre demande, vous transmettez cette adresse e-mail, vos réponses et la recommandation à Prestadmin et au Potager du Web, uniquement pour préparer une proposition et vous recontacter. <a href="confidentialite.php?ref=<?= e($ref) ?>" target="_blank" rel="noopener">Voir la politique de confidentialité</a>.</p>
+                <p class="privacy-notice" id="freePrivacyNotice">En envoyant votre demande, vous transmettez cette adresse e-mail, vos réponses et la recommandation à Prestadmin et au Potager du Web, uniquement pour préparer une proposition et vous recontacter. Si vous demandez les deux devis, les coordonnées renseignées seront enregistrées dans leurs outils de gestion. <a href="confidentialite.php?ref=<?= e($ref) ?>" target="_blank" rel="noopener">Voir la politique de confidentialité</a>.</p>
 
                 <label class="privacy-check" id="paidPrivacy" hidden>
                     <input type="checkbox" name="privacy_ack" value="1">
@@ -73,6 +79,6 @@
     </section>
 </div>
 
-<script src="assets/app.js?v=20261130-paypal2" defer></script>
+<script src="assets/app.js?v=20261203-devis1" defer></script>
 </body>
 </html>
