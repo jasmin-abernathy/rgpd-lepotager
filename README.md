@@ -68,13 +68,13 @@ GitHub doit rester la source de vérité pour le **code**. Les données génér�
 
 L'accueil et la carte tarifaire mettent en avant la réservation du diagnostic personnalisé à **150 €**.
 Le visiteur ouvre le même questionnaire depuis les différents boutons ; à l'étape finale il peut
-soit envoyer une demande gratuite, soit réserver avec paiement par carte. Les champs
+soit envoyer une demande gratuite, soit réserver avec paiement PayPal lorsque ce moyen est disponible. Les champs
 de facturation ne sont exigés que pour le paiement. Les autres offres demeurent sur devis.
 
 Le paiement en production dépend de la configuration privée du serveur : **ne pas déclarer
 la transaction validée de bout en bout avant un essai contrôlé sur l'hébergement**.
 La page de confidentialité décrit désormais la conservation des commandes payées et non
-payées ainsi que l'intervention de Stancer.
+payées ainsi que l'intervention de PayPal et de Stancer pour les opérations historiques.
 
 ## Paiement ponctuel du diagnostic personnalisé
 
@@ -83,13 +83,14 @@ Le diagnostic précédemment libellé « diagnostic humain » est désormais nom
 Seule cette prestation ponctuelle à **150 €** est actuellement payable directement sur le site. Les suivis annuels restent hors de ce parcours et les packs à 690/990 € conservent leur logique de devis/factures séparées entre Prestadmin et Le Potager.
 
 Le paiement :
-- utilise le compte Stancer du Potager ;
-- lit la clé exclusivement depuis `/home/sc1leja3715/stancer-private/private/stancer-config.php` ;
-- fixe le montant de 150 € côté serveur ;
-- exige une carte et le 3-D Secure ;
-- vérifie l'état du paiement via l'API Stancer au retour ;
-- stocke temporairement le dossier hors webroot dans `/home/sc1leja3715/stancer-private/private/rgpd-payments` ;
-- notifie les deux partenaires seulement après confirmation du paiement.
+- utilise la passerelle PayPal partagée du Potager pour les nouvelles réservations, selon la politique privée de disponibilité ; Stancer reste accessible au rapprochement historique ;
+- fixe le montant de 150 € côté serveur et refuse les autres prestations dans ce tunnel ;
+- vérifie une capture PayPal confirmée, le montant et la référence via le registre partagé et l'API PayPal ;
+- protège la création et la finalisation par un identifiant de tentative et un verrou ;
+- stocke le dossier hors webroot dans `/home/sc1leja3715/stancer-private/private/rgpd-payments` ;
+- prépare les deux factures et notifie les partenaires seulement après confirmation du paiement.
+
+Les packs à 690/990 € sont proposés après devis et facturés séparément ; les suivis annuels restent hors du tunnel de paiement ponctuel. Aucun nouveau tarif, montant ou prélèvement n'est déduit des réponses du questionnaire.
 
 
 ## Double facturation du diagnostic à 150 €
@@ -105,7 +106,7 @@ Chaque prestataire dispose d’une série chronologique indépendante dédiée �
 - `LPW-RGPD-AAAA-0001` ;
 - `PREST-RGPD-AAAA-0001`.
 
-Les PDF sont générés uniquement après confirmation Stancer et stockés hors webroot dans
+Les PDF sont générés uniquement après confirmation du règlement par le prestataire et stockés hors webroot dans
 `/home/sc1leja3715/stancer-private/private/rgpd-invoices`.
 Le retour de paiement fournit deux liens protégés vers `facture.php`.
 
