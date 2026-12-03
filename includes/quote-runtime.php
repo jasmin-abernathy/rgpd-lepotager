@@ -29,6 +29,7 @@ function rgpd_quote_recommend(array $p):?string{
         $score+=$v==='Non'?2:($v==='Je ne sais pas'?1:0);
     }
     if(in_array($cms,['Pas de site','Je ne sais pas'],true))return 'diagnostic';
+    if($cms==='Autre CMS')return 'custom';
     return $score>=9?'complet':'essentiel';
 }
 function rgpd_quote_id(string $nonce):string{
@@ -81,5 +82,12 @@ function rgpd_quote_enqueue(string $id,array $payload,string $dir=RGPD_QUOTE_DIR
     }finally{fclose($lock);}
 }
 function rgpd_quote_complete(array $r):bool{
-    return ($r['issuers']['potager']['state']??null)==='ready'&&($r['issuers']['prestadmin']['state']??null)==='ready';
+    return in_array($r['issuers']['potager']['state']??null,['ready','pdf'],true)&&in_array($r['issuers']['prestadmin']['state']??null,['ready','pdf'],true);
+}
+
+function rgpd_quote_pdf_pair(array $r):bool{
+    return ($r['issuers']['potager']['state']??null)==='pdf'&&($r['issuers']['prestadmin']['state']??null)==='pdf';
+}
+function rgpd_quote_auto_allowed(array $p):bool{
+    return isset(rgpd_quote_catalog()[$p['offer']??''])&&in_array($p['cms']??null,['WordPress','Wix','Shopify'],true);
 }

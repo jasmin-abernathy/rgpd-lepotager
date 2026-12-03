@@ -155,10 +155,10 @@ $body .= "OBJET : demande gratuite de proposition, sans acompte ni commande.\n";
 if($quoteRef!==null){
     $o=$catalog[$offer];
     $body.="RÉFÉRENCE COMMUNE DES DEVIS : ".$quoteRef."\n";
-    $body.="Deux brouillons Dolibarr : Potager ".($o['potager']/100)." € ; Prestadmin ".($o['prestadmin']/100)." €. À vérifier avant validation et envoi.\n";
+    $body.="Deux devis Dolibarr : Potager ".($o['potager']/100)." € ; Prestadmin ".($o['prestadmin']/100)." €. Envoi automatique des deux PDF après création et validation ; traitement manuel en cas d’anomalie.\n";
     $body.="Adresse de devis : ".$address.", ".$zip." ".$town."\n";
     if($siren!=='')$body.="SIREN : ".$siren."\n";
-    if($quoteFollowup)$body.="Suivi annuel souhaité : ".($o['followup']/100)." €/an au total, ventilation à confirmer. Non inclus dans les deux brouillons.\n";
+    if($quoteFollowup)$body.="Suivi annuel souhaité : ".($o['followup']/100)." €/an au total, ventilation à confirmer. Non inclus dans les deux devis automatiques.\n";
 }
 $body .= "RECOMMANDATION DU PARCOURS : " . $recommendation . "\n\n";
 $body .= "CONTACT\n";
@@ -188,7 +188,7 @@ $sent = @mail(
 
 if (!$sent && $quoteRef!==null){
     error_log('[RGPD] Quote notification unavailable; request retained');
-    respond(200,['ok'=>true,'quote'=>true,'reference'=>$quoteRef,'message'=>'Votre demande de deux devis est enregistrée.']);
+    respond(200,['ok'=>true,'quote'=>true,'reference'=>$quoteRef,'message'=>'Votre demande de deux devis est enregistrée. Les PDF vous seront envoyés par e-mail.']);
 }
 if (!$sent) {
     respond(500, [

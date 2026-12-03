@@ -9,7 +9,7 @@ assert.match(js, /payDiagnostic\.hidden\s*=\s*!checkoutAvailable\s*\|\|\s*!direc
 assert.match(js, /status\.textContent = 'Redirection vers le paiement sécurisé…'/, 'click must display progress');
 assert.match(js, /return paymentError\('Complétez votre adresse de facturation/, 'failed billing validation must explain why');
 assert.match(js, /HTMLFormElement\.prototype\.submit\.call\(paymentForm\)/, 'payment must use native form submission');
-assert.match(html, /assets\/app\.js\?v=20261203-devis1/, 'script cache version must change');
+assert.match(html, /assets\/app\.js\?v=20261204-devis2/, 'script cache version must change');
 console.log('Payment UI visibility, feedback, and checkout submission guards OK');
 
 const page = fs.readFileSync('index.part01.php', 'utf8');
@@ -63,7 +63,7 @@ console.log('Provider policy, duplicate prevention and commercial scope guards O
 
 
 assert.match(html, /name="quote_requested" id="quoteRequested" value="1" checked/, 'explicit quote request for packs');
-assert.match(js, /const pack = journeyMode === 'guide' && r.code !== 'Diagnostic personnalisé 150 €'/, 'diagnostic remains separate');
+assert.match(js, /const pack = journeyMode === 'guide' && \['Pack Essentiel 690 €','Pack Complet 990 €'\]\.includes\(r.code\)/, 'diagnostic remains separate');
 assert.match(js, /450 € · Prestadmin : 240 € · Total : 690 €/, 'essential split');
 assert.match(js, /650 € · Prestadmin : 340 € · Total : 990 €/, 'complete split');
 assert.match(js, /payload\.set\('quote_nonce',form\.dataset\.quoteNonce\)/, 'quote retry uses a stable nonce');

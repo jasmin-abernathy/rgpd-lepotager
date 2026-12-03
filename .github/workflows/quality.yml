@@ -6,6 +6,7 @@ on:
     paths:
       - "*.php"
       - "includes/**"
+      - "tools/**"
       - "assets/**"
       - "comparateur/**"
       - "cron/lib-comparator.php"
@@ -15,6 +16,7 @@ on:
     paths:
       - "*.php"
       - "includes/**"
+      - "tools/**"
       - "assets/**"
       - "comparateur/**"
       - "cron/lib-comparator.php"
@@ -42,6 +44,8 @@ jobs:
           node --check comparateur/assets/app.js
           php -l cron/lib-comparator.php
           php tests/comparator-legal-averages.php
+          php tests/quote-smoke.php
+          php tests/quote-delivery-smoke.php
       - name: Guard shared Stancer configuration
         shell: bash
         run: |

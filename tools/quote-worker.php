@@ -3,6 +3,7 @@ declare(strict_types=1);
 if(PHP_SAPI!=='cli'){http_response_code(404);exit;}
 define('RGPD_QUOTE_BOOTSTRAP',true);
 require __DIR__.'/../includes/quote-native.php';
+require __DIR__.'/../includes/quote-delivery.php';
 $issuer=$argv[1]??'';$mode=$argv[2]??'check';
 if(!in_array($issuer,['potager','prestadmin'],true)||!in_array($mode,['check','run'],true))exit(2);
 umask(0077);
@@ -23,10 +24,11 @@ try{
     if($loaded<=0||!$user->statut||!$user->admin)throw new RuntimeException('worker-user');
     $user->loadRights();if(!$user->hasRight('propal','creer'))throw new RuntimeException('worker-rights');
     $langs->setDefaultLang('fr_FR');
-    // No automatic e-mail, validation, invoice or payment in this worker.
+    // Suppress native triggers/mail; send a single paired message only via the guarded outbox.
     $conf->global->MAIN_DISABLE_ALL_MAILS=1;
     rgpd_quote_dir();
-    $count=0;$review=0;$ready=0;$retry=0;$pending=0;
+    $count=0;$review=0;$ready=0;$retry=0;$pending=0;$sent=0;
+    $mailConfig=require __DIR__.'/../config.php';
     $started=microtime(true);
     foreach(glob(RGPD_QUOTE_DIR.'/RGPDQ-*.json')?:[] as $f){
         if($mode==='run'&&($count>=30||microtime(true)-$started>35))break;
@@ -35,27 +37,42 @@ try{
         try{
             $r=rgpd_quote_read($id);if(!$r)continue;
             $old=$r['issuers'][$issuer]??[];
-            if(($old['state']??'')==='ready'){$ready++;continue;}
-            if(($old['state']??'')==='review'){$review++;continue;}
-            $pending++;
-            if($mode==='check')continue;
+            $delivery=$r['delivery']['state']??null;
+            if($delivery==='accepted'){$sent++;continue;}
+            if($delivery==='review'){$review++;continue;}
+            if(($old['state']??'')==='review'||($r['issuers'][$issuer==='potager'?'prestadmin':'potager']['state']??'')==='review'){$review++;continue;}
+            if($mode==='check'){
+                if(in_array($old['state']??'',['ready','pdf'],true))$ready++;else $pending++;
+                continue;
+            }
             $count++;
+            $persist=static function(array $record)use($id):void{rgpd_quote_write($id,$record);};
             try{
-                if(!is_array($r['payload']??null))throw new DomainException('missing-request');
-                $r['issuers'][$issuer]=rgpd_qnative($id,$r['payload'],$issuer,isset($old['proposal_id'])?(int)$old['proposal_id']:null);
-                $ready++;
+                if($delivery==='sending'){$r=rgpd_quote_deliver($r,$mailConfig,$persist,static fn()=>false);$review++;continue;}
+                if(!is_array($r['payload']??null)||!rgpd_quote_auto_allowed($r['payload']))throw new DomainException('missing-or-custom-request');
+                if(!in_array($old['state']??'',['ready','pdf'],true)){
+                    $r['issuers'][$issuer]=rgpd_qnative($id,$r['payload'],$issuer,isset($old['proposal_id'])?(int)$old['proposal_id']:null);
+                    $persist($r);
+                }
+                if(rgpd_quote_complete($r)&&($r['issuers'][$issuer]['state']??'')==='ready'){
+                    $r['issuers'][$issuer]=rgpd_qpdf($id,$r['payload'],$issuer,(int)$r['issuers'][$issuer]['proposal_id']);
+                    $persist($r);
+                }
+                if(rgpd_quote_pdf_pair($r)){
+                    $r=rgpd_quote_deliver($r,$mailConfig,$persist,static fn(string $to,string $subject,string $body,string $headers):bool=>mail($to,$subject,$body,$headers));
+                    if(($r['delivery']['state']??'')==='accepted')$sent++;else $review++;
+                }elseif(in_array($r['issuers'][$issuer]['state']??'',['ready','pdf'],true))$ready++;
+                else $pending++;
             }catch(Throwable $e){
+                $old=$r['issuers'][$issuer]??[];
                 $attempts=(int)($old['attempts']??0)+1;
-                $state=$e instanceof DomainException||$attempts>=5?'review':'pending';
+                $state=$e instanceof DomainException||$attempts>=5?'review':($old['state']??'pending');
                 $r['issuers'][$issuer]=array_replace($old,['state'=>$state,'attempts'=>$attempts,'updated'=>time(),'reason'=>$e instanceof DomainException?'identity-or-scope-review':'native-error']);
+                $persist($r);
                 if($state==='review')$review++;else $retry++;
             }
-            if(rgpd_quote_complete($r)){
-                unset($r['payload']);$r['completed_at']=time();
-            }
-            rgpd_quote_write($id,$r);
         }finally{fclose($lock);}
     }
-    echo json_encode(['issuer'=>$issuer,'mode'=>$mode,'ready'=>$ready,'pending'=>$pending,'review'=>$review,'retry'=>$retry,'processed'=>$count]).PHP_EOL;
+    echo json_encode(['issuer'=>$issuer,'mode'=>$mode,'ready'=>$ready,'pending'=>$pending,'review'=>$review,'retry'=>$retry,'processed'=>$count,'mail_accepted'=>$sent]).PHP_EOL;
     if($retry)exit(1);
 }catch(Throwable $e){fwrite(STDERR,"RGPD quote worker unavailable\n");exit(1);}

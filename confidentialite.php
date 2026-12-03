@@ -58,7 +58,7 @@ header('Referrer-Policy: strict-origin-when-cross-origin');
     <p>
       Le traitement est réalisé pour répondre à une démarche initiée par la personne et préparer, le cas échéant,
       une relation contractuelle. Une demande simple est transmise par e-mail sans enregistrement de son contenu
-      dans une base de données du site. Si vous demandez deux devis, les coordonnées nécessaires à leur préparation sont placées dans une file privée puis enregistrées dans les deux outils Dolibarr des prestataires. Les coordonnées de la file sont retirées lorsque les deux brouillons sont créés ; les demandes à examiner restent accessibles aux prestataires pendant le traitement. Pour une réservation payante, les informations nécessaires à la commande
+      dans une base de données du site. Si vous demandez deux devis, les coordonnées nécessaires à leur préparation sont placées dans une file privée puis enregistrées dans les deux outils Dolibarr des prestataires. Pour les packs à tarif fixe, les deux devis sont validés et envoyés ensemble par e-mail. Les coordonnées de la file sont retirées lorsque le serveur de messagerie accepte l’envoi ; les demandes à examiner restent accessibles aux prestataires pendant le traitement. Pour une réservation payante, les informations nécessaires à la commande
       et à sa vérification sont aussi conservées dans des fichiers protégés hors de l'espace public de l'hébergement.
       Les commandes non payées sont normalement supprimées de ce stockage après sept jours, sauf lorsqu’une transaction encore incertaine doit être vérifiée ; les commandes payées
       et factures sont conservées selon les obligations comptables et légales applicables.

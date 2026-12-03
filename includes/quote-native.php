@@ -47,7 +47,7 @@ function rgpd_qnative(string $id,array $b,string $issuer,?int $previous=null):ar
     global $db,$user;
     if(!rgpd_quote_valid_id($id)||!in_array($issuer,['potager','prestadmin'],true))throw new DomainException('invalid-request');
     $o=rgpd_quote_catalog()[$b['offer']??'']??null;
-    if(!$o||($o['potager']+$o['prestadmin'])!==$o['total'])throw new DomainException('invalid-offer');
+    if(!rgpd_quote_auto_allowed($b)||!$o||($o['potager']+$o['prestadmin'])!==$o['total'])throw new DomainException('invalid-offer');
     foreach(['name','company','email','address','zip','town','siren','cms','source'] as $k)if(!isset($b[$k])||!is_string($b[$k]))throw new DomainException('invalid-identity');
     if($b['name']===''||!filter_var($b['email'],FILTER_VALIDATE_EMAIL)||$b['address']===''||$b['zip']===''||$b['town']===''||($b['siren']!==''&&!preg_match('/^\d{9}$/D',$b['siren'])))throw new DomainException('invalid-identity');
     $ref=$id.'-'.strtoupper($issuer);$other=$issuer==='potager'?'Prestadmin':'Le Potager du Web';
@@ -61,7 +61,7 @@ function rgpd_qnative(string $id,array $b,string $issuer,?int $previous=null):ar
             $p->datep=$p->date;$p->duree_validite=getDolGlobalInt('PROPALE_VALIDITY_DURATION')?:30;
             $p->ref_ext=$ref;$p->ref_client=$id;
             $p->note_public="Devis complémentaire de ".$other." — ".$o['label'].". Référence commune : ".$id.". Montant total des deux prestations : ".number_format($o['total']/100,2,',',' ')." € TTC. Ce devis couvre uniquement la part de notre entreprise.";
-            $p->note_private="Demande RGPD à vérifier avant validation et envoi. Contact : ".$b['name'].". Canal : ".$b['source'].". CMS : ".$b['cms'].".";
+            $p->note_private="Demande RGPD de pack à tarif fixe ; validation et envoi automatiques après préparation des deux devis. Contact : ".$b['name'].". Canal : ".$b['source'].". CMS : ".$b['cms'].".";
             if(!empty($b['followup']))$p->note_private.="\nIntérêt exprimé pour le suivi annuel (tarif commun ".number_format($o['followup']/100,2,',',' ')." €/an). Ventilation à confirmer : non inclus dans ce devis.";
             $desc=$o['label'].' RGPD — '.$o[$issuer.'_line'];
             if($issuer==='potager'&&$b['cms']==='WordPress'&&$b['offer']==='essentiel')$desc.=' Installation et configuration de Dendrila Privacy sur WordPress.';
@@ -78,4 +78,27 @@ function rgpd_qnative(string $id,array $b,string $issuer,?int $previous=null):ar
         $db->commit();
         return ['state'=>'ready','proposal_id'=>(int)$p->id,'amount_cents'=>$o[$issuer],'updated'=>time()];
     }catch(Throwable $e){$db->rollback();throw $e;}
+}
+
+function rgpd_qpdf(string $id,array $b,string $issuer,int $previous):array{
+    global $db,$user,$conf,$langs;
+    $checked=rgpd_qnative($id,$b,$issuer,$previous);
+    $p=rgpd_qproposal($id.'-'.strtoupper($issuer));
+    $o=rgpd_quote_catalog()[$b['offer']];
+    if(!$p||(int)$p->id!==$previous||!in_array((int)$p->status,[Propal::STATUS_DRAFT,Propal::STATUS_VALIDATED],true))throw new DomainException('proposal-status');
+    $desc=$o['label'].' RGPD — '.$o[$issuer.'_line'];
+    if($issuer==='potager'&&$b['cms']==='WordPress'&&$b['offer']==='essentiel')$desc.=' Installation et configuration de Dendrila Privacy sur WordPress.';
+    if(count($p->lines)!==1)throw new DomainException('proposal-lines');
+    $line=$p->lines[0];
+    if(rgpd_qnorm(strip_tags((string)$line->desc))!==rgpd_qnorm($desc)||(float)$line->qty!==1.0||
+        (int)round((float)$line->subprice*100)!==$o[$issuer]||(float)$line->tva_tx!==0.0||(float)$line->remise_percent!==0.0)throw new DomainException('proposal-lines');
+    if((int)$p->status===Propal::STATUS_DRAFT&&$p->valid($user,1)<=0)throw new RuntimeException('proposal-validate');
+    $p=rgpd_qproposal($id.'-'.strtoupper($issuer));
+    if(!$p||(int)$p->status!==Propal::STATUS_VALIDATED||(int)$p->id!==$previous)throw new RuntimeException('proposal-validate-check');
+    if($p->generateDocument('',$langs)<1)throw new RuntimeException('proposal-pdf');
+    $ref=dol_sanitizeFileName($p->ref);
+    $root=realpath($conf->propal->multidir_output[$p->entity]);
+    $pdf=realpath($root.'/'.$ref.'/'.$ref.'.pdf');
+    if(!$root||!$pdf||!str_starts_with($pdf,$root.'/')||!is_file($pdf)||filesize($pdf)<100||filesize($pdf)>8388608||file_get_contents($pdf,false,null,0,5)!=='%PDF-')throw new RuntimeException('proposal-pdf-check');
+    return array_replace($checked,['state'=>'pdf','pdf'=>$pdf,'pdf_sha256'=>hash_file('sha256',$pdf),'reference'=>(string)$p->ref,'updated'=>time()]);
 }

@@ -280,6 +280,10 @@
       };
     }
 
+    if (cms === 'Autre CMS') {
+      return { title: 'Un accompagnement sur mesure', price: 'Sur devis', code: 'Sur devis personnalisé', text: 'Votre site ou CMS nécessite une étude spécifique. Transmettez votre demande : nous définirons le périmètre et le tarif avec vous.' };
+    }
+
     if (score >= 9) {
       return {
         title: 'Le Pack Complet semble le plus probable',
@@ -313,7 +317,7 @@
   }
 
   function syncQuoteFields(r) {
-    const pack = journeyMode === 'guide' && r.code !== 'Diagnostic personnalisé 150 €';
+    const pack = journeyMode === 'guide' && ['Pack Essentiel 690 €','Pack Complet 990 €'].includes(r.code);
     quoteOption.hidden = !pack;
     quoteRequested.disabled = !pack;
     const quote = pack && quoteRequested.checked;
@@ -331,9 +335,9 @@
       field.setAttribute('aria-required', quote ? 'true' : 'false');
     });
     finalStepHeading.textContent = quote ? 'Vos coordonnées pour les deux devis' : 'Recevez une proposition pour votre situation';
-    finalStepHelp.textContent = quote ? 'Renseignez vos coordonnées une seule fois. Les deux devis seront préparés puis transmis après vérification. Aucun paiement.' : 'Vos réponses et votre e-mail seront transmis sans acompte ni engagement.';
+    finalStepHelp.textContent = quote ? 'Renseignez vos coordonnées une seule fois. Les deux devis à tarif fixe vous seront envoyés automatiquement par e-mail, sauf si une vérification est nécessaire. Aucun paiement.' : 'Vos réponses et votre e-mail seront transmis sans acompte ni engagement.';
     billingFieldsHelp.textContent = 'Adresse en France pour établir vos devis. Pour une adresse à l’étranger, décochez la demande de devis et envoyez une demande simple.';
-    submit.textContent = quote ? 'Demander mes deux devis · gratuit' : (pack ? 'Demander une proposition sans devis · gratuit' : 'Être recontacté pour ce diagnostic · gratuit');
+    submit.textContent = quote ? 'Demander mes deux devis · gratuit' : (pack ? 'Demander une proposition sans devis · gratuit' : (r.code === 'Sur devis personnalisé' ? 'Demander un devis personnalisé · gratuit' : 'Être recontacté pour ce diagnostic · gratuit'));
     return quote;
   }
 
@@ -521,7 +525,7 @@
       }
 
       status.className = 'form-status success';
-      status.textContent = data.quote ? 'Merci ! Votre demande de deux devis est enregistrée. Ils vous seront transmis après vérification. Aucun paiement effectué.' : 'Merci ! Votre adresse et les réponses du questionnaire ont été transmises pour préparer une proposition. Aucun paiement effectué.';
+      status.textContent = data.quote ? 'Merci ! Votre demande de deux devis est enregistrée. Vous recevrez les deux PDF par e-mail, généralement sous 10 minutes, sauf si une vérification est nécessaire. Aucun paiement effectué.' : 'Merci ! Votre adresse et les réponses du questionnaire ont été transmises pour préparer une proposition. Aucun paiement effectué.';
       submit.hidden = true;
       if (payDiagnostic) payDiagnostic.hidden = true;
       prev.hidden = true;

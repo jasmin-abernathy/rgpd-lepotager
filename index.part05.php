@@ -8,7 +8,7 @@
                 </p>
 
                 <div class="diagnostic-payment-note" id="quoteOption" hidden>
-                    <label class="privacy-check"><input type="checkbox" name="quote_requested" id="quoteRequested" value="1" checked><span><strong>Je souhaite recevoir deux devis</strong><br>Une demande unique, un devis pour chaque prestataire, sans engagement.</span></label>
+                    <label class="privacy-check"><input type="checkbox" name="quote_requested" id="quoteRequested" value="1" checked><span><strong>Je souhaite recevoir deux devis</strong><br>Une demande unique, deux PDF envoyés automatiquement par e-mail pour le pack à tarif fixe, sans engagement.</span></label>
                     <p class="question-help" id="quoteSplit"></p>
                     <label class="privacy-check" id="quoteFollowupOption"><input type="checkbox" name="quote_followup" value="1"><span id="quoteFollowupLabel">Je souhaite également une proposition de suivi annuel.</span></label>
                 </div>
@@ -79,6 +79,6 @@
     </section>
 </div>
 
-<script src="assets/app.js?v=20261203-devis1" defer></script>
+<script src="assets/app.js?v=20261204-devis2" defer></script>
 </body>
 </html>

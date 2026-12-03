@@ -8,6 +8,9 @@ $a=['cms'=>'WordPress','tools'=>[],'register'=>'Oui','retention'=>'Oui','process
 $ok(rgpd_quote_recommend($a)==='essentiel','essential recommendation');
 $ok(rgpd_quote_recommend(array_replace($a,['tools'=>['Données sensibles','E-commerce','Newsletter'],'register'=>'Non','retention'=>'Non']))==='complet','complete recommendation');
 $ok(rgpd_quote_recommend(array_replace($a,['cms'=>'Pas de site']))==='diagnostic','no automatic quote for diagnostic');
+$ok(rgpd_quote_recommend(array_replace($a,['cms'=>'Autre CMS']))==='custom','custom CMS stays manual');
+$ok(!rgpd_quote_auto_allowed(['offer'=>'essentiel','cms'=>'Autre CMS']),'custom payload refused even with fixed offer');
+$ok(rgpd_quote_auto_allowed(['offer'=>'essentiel','cms'=>'WordPress']),'fixed scope eligible');
 $ok(rgpd_quote_recommend(array_replace($a,['tools'=>['Unknown']]))===null,'unknown input refused');
 $ok(rgpd_quote_recommend(array_diff_key($a,['trackers'=>1]))===null,'missing answer refused');
 $c=rgpd_quote_catalog();
