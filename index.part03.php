@@ -89,7 +89,8 @@
 
         <div class="progress" id="wizardProgress" aria-hidden="true"><span id="progressBar"></span></div>
 
-        <form id="diagnosticForm" action="contact.php" method="post" novalidate>
+        <form id="diagnosticForm" action="<?=$rgpdTestMode?'test-devis.php':'contact.php'?>" method="post" novalidate>
+            <?php if($rgpdTestMode):?><input type="hidden" name="test_action" value="quote"><input type="hidden" name="test_csrf" value="<?=e($_SESSION['rgpd_test_csrf'])?>"><?php endif;?>
             <input type="hidden" name="source" value="<?= e($ref) ?>">
             <input type="hidden" name="journey_mode" id="journeyMode" value="guide">
             <input type="hidden" name="recommendation" id="recommendationField" value="">

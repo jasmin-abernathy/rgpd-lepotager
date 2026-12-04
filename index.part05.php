@@ -15,7 +15,7 @@
 
                 <div class="form-grid final-contact-grid">
                     <label class="full" id="contactEmailLabel">Adresse e-mail *
-                        <input type="email" name="email" autocomplete="email" required maxlength="180">
+                        <input type="email" name="email" autocomplete="email" required maxlength="180" <?php if($rgpdTestMode):?>value="<?=e(RGPD_TEST_RECIPIENT)?>" readonly<?php endif;?>>
                     </label>
                     <div class="full paid-details" id="paidDetails" hidden>
                         <div class="form-grid">
@@ -79,6 +79,6 @@
     </section>
 </div>
 
-<script src="assets/app.js?v=20261204-devis2" defer></script>
+<script src="assets/app.js?v=20261204-devis-test1" defer></script>
 </body>
 </html>

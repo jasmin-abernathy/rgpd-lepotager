@@ -525,7 +525,7 @@
       }
 
       status.className = 'form-status success';
-      status.textContent = data.quote ? 'Merci ! Votre demande de deux devis est enregistrée. Vous recevrez les deux PDF par e-mail, généralement sous 10 minutes, sauf si une vérification est nécessaire. Aucun paiement effectué.' : 'Merci ! Votre adresse et les réponses du questionnaire ont été transmises pour préparer une proposition. Aucun paiement effectué.';
+      status.textContent = data.test ? (data.quote ? 'Mode test : les deux PDF fictifs sont en préparation. Ils seront envoyés uniquement à l’adresse administrateur. Aucun devis réel.' : 'Mode test : cette demande resterait en traitement manuel. Aucun e-mail commercial ni devis créé.') : data.quote ? 'Merci ! Votre demande de deux devis est enregistrée. Vous recevrez les deux PDF par e-mail, généralement sous 10 minutes, sauf si une vérification est nécessaire. Aucun paiement effectué.' : 'Merci ! Votre adresse et les réponses du questionnaire ont été transmises pour préparer une proposition. Aucun paiement effectué.';
       submit.hidden = true;
       if (payDiagnostic) payDiagnostic.hidden = true;
       prev.hidden = true;

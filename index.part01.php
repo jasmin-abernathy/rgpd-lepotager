@@ -9,6 +9,8 @@ try{
     require_once '/home/sc1leja3715/public_html/lepotager.org/paiement/includes/checkout-policy.php';
     $rgpdPaypal=lpw_product_paypal_enabled('rgpd');$rgpdStancer=lpw_stancer_new_checkout_allowed();
 }catch(Throwable $e){}
+$rgpdTestMode=defined('RGPD_ADMIN_TEST_MODE')&&RGPD_ADMIN_TEST_MODE===true;
+if($rgpdTestMode){$rgpdPaypal=false;$rgpdStancer=false;}
 $rgpdCheckout=$rgpdPaypal||$rgpdStancer;
 
 $allowedRefs = ['prestadmin', 'potager', 'direct'];
@@ -73,6 +75,7 @@ header("Permissions-Policy: geolocation=(), microphone=(), camera=(), payment=()
 <?php rgpd_render_header($ref, 'home', true); ?>
 
 <main id="main">
+<?php if($rgpdTestMode):?><div class="shell" style="padding:1rem;border:2px solid #a36900;margin-top:1rem" role="status"><strong>MODE TEST ADMINISTRATEUR — aucun paiement, aucun devis réel.</strong><p>Les documents fictifs sont envoyés uniquement à <?=e(RGPD_TEST_RECIPIENT)?>. <a href="test-devis.php?exit=1">Quitter le mode test</a>.</p><button class="button js-open-diagnostic" data-journey="guide" type="button">Tester le questionnaire</button></div><?php endif;?>
     <section class="hero">
         <div class="shell hero-grid">
             <div>
