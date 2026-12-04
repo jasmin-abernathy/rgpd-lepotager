@@ -14,7 +14,9 @@ try{
     $writes=[];$calls=0;$persist=function($x)use(&$writes){$writes[]=$x;};
     $send=function($to,$subject,$body,$headers)use(&$calls){
         $calls++;must($to==='client@example.test','recipient');must(substr_count($body,'Content-Type: application/pdf')===2,'two attachments');
-        must(str_contains($headers,'multipart/mixed'),'mime');return true;
+        must(str_contains($headers,'multipart/mixed'),'mime');
+        $parts=explode("\r\n\r\n",$body,3);$plain=base64_decode(explode("\r\n--",$parts[1],2)[0]);
+        must(str_contains($plain,'138,00 €')&&str_contains($plain,'90,00 €')&&str_contains($plain,'48,00 €'),'deposit amounts in email');return true;
     };
     $partial=$r;$partial['issuers']['potager']['state']='ready';
     must(rgpd_quote_deliver($partial,$c,$persist,$send)===$partial&&$calls===0,'no partial send');

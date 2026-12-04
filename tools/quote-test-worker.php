@@ -54,7 +54,7 @@ try{
                 $p=new RGPDTestPropal($db);
                 $p->id=0;$p->socid=0;$p->entity=1;$p->ref='SPECIMEN';$p->specimen=1;$p->status=Propal::STATUS_DRAFT;$p->date=time();$p->fin_validite=time()+86400*30;
                 $p->ref_client=$id;$p->multicurrency_tx=1;$p->multicurrency_code='EUR';
-                $p->note_public="TEST — SPÉCIMEN SANS VALEUR COMMERCIALE. Aucun devis réel, aucune commande. ".$o['label'].". Référence commune : ".$id;
+                $p->note_public="TEST — SPÉCIMEN SANS VALEUR COMMERCIALE. Aucun devis réel, aucune commande. ".$o['label'].". Référence commune : ".$id."\n".rgpd_quote_deposit_terms($o[$issuer]);
                 $s=new Societe($db);$s->id=0;$s->name=$b['company'];$s->address=$b['address'];$s->zip=$b['zip'];$s->town=$b['town'];$s->country_id=1;$s->country_code='FR';$s->email=RGPD_TEST_RECIPIENT;
                 $p->thirdparty=$s;
                 $line=new PropaleLigne($db);$line->desc=$o['label'].' RGPD — '.$o[$issuer.'_line'];

@@ -91,3 +91,16 @@ function rgpd_quote_pdf_pair(array $r):bool{
 function rgpd_quote_auto_allowed(array $p):bool{
     return isset(rgpd_quote_catalog()[$p['offer']??''])&&in_array($p['cms']??null,['WordPress','Wix','Shopify'],true);
 }
+
+const RGPD_QUOTE_DEPOSIT_PERCENT=20;
+function rgpd_quote_deposit(int $amount):int{
+    if($amount<0)throw new InvalidArgumentException('negative-quote');
+    return intdiv($amount*RGPD_QUOTE_DEPOSIT_PERCENT+50,100);
+}
+function rgpd_quote_money(int $amount):string{
+    return number_format($amount/100,2,',',' ').' €';
+}
+function rgpd_quote_deposit_terms(int $amount):string{
+    $deposit=rgpd_quote_deposit($amount);
+    return 'Conditions de règlement : acompte de '.RGPD_QUOTE_DEPOSIT_PERCENT.' % TTC, soit '.rgpd_quote_money($deposit).', à régler lors de la signature de ce devis. Solde restant : '.rgpd_quote_money($amount-$deposit).' (80 %).';
+}

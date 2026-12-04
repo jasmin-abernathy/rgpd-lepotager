@@ -16,7 +16,10 @@ $ok(rgpd_quote_recommend(array_diff_key($a,['trackers'=>1]))===null,'missing ans
 $c=rgpd_quote_catalog();
 $ok($c['essentiel']['potager']===45000&&$c['essentiel']['prestadmin']===24000&&$c['essentiel']['total']===69000,'essential shares');
 $ok($c['complet']['potager']===65000&&$c['complet']['prestadmin']===34000&&$c['complet']['total']===99000,'complete shares');
-foreach($c as $o)$ok($o['potager']+$o['prestadmin']===$o['total'],'catalog invariant');
+foreach($c as $o){$ok($o['potager']+$o['prestadmin']===$o['total'],'catalog invariant');$ok(rgpd_quote_deposit($o['potager'])+rgpd_quote_deposit($o['prestadmin'])===rgpd_quote_deposit($o['total']),'deposit split invariant');}
+$ok(rgpd_quote_deposit(45000)===9000&&rgpd_quote_deposit(24000)===4800,'essential deposits');
+$ok(rgpd_quote_deposit(65000)===13000&&rgpd_quote_deposit(34000)===6800,'complete deposits');
+$ok(str_contains(rgpd_quote_deposit_terms(45000),'90,00 €')&&str_contains(rgpd_quote_deposit_terms(45000),'360,00 €'),'deposit and remainder in PDF terms');
 $d=sys_get_temp_dir().'/rgpdq-test-'.bin2hex(random_bytes(8));$id=rgpd_quote_id(bin2hex(random_bytes(24)));
 try{
     $p=['offer'=>'essentiel','name'=>'Fixture only','email'=>'fixture@example.test'];

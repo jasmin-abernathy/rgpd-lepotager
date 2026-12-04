@@ -60,7 +60,7 @@ function rgpd_qnative(string $id,array $b,string $issuer,?int $previous=null):ar
             $p=new Propal($db);$p->socid=$s->id;$p->thirdparty=$s;$p->date=dol_now();
             $p->datep=$p->date;$p->duree_validite=getDolGlobalInt('PROPALE_VALIDITY_DURATION')?:30;
             $p->ref_ext=$ref;$p->ref_client=$id;
-            $p->note_public="Devis complémentaire de ".$other." — ".$o['label'].". Référence commune : ".$id.". Montant total des deux prestations : ".number_format($o['total']/100,2,',',' ')." € TTC. Ce devis couvre uniquement la part de notre entreprise.";
+            $p->note_public="Devis complémentaire de ".$other." — ".$o['label'].". Référence commune : ".$id.". Montant total des deux prestations : ".number_format($o['total']/100,2,',',' ')." € TTC. Ce devis couvre uniquement la part de notre entreprise."."\n".rgpd_quote_deposit_terms($o[$issuer]);
             $p->note_private="Demande RGPD de pack à tarif fixe ; validation et envoi automatiques après préparation des deux devis. Contact : ".$b['name'].". Canal : ".$b['source'].". CMS : ".$b['cms'].".";
             if(!empty($b['followup']))$p->note_private.="\nIntérêt exprimé pour le suivi annuel (tarif commun ".number_format($o['followup']/100,2,',',' ')." €/an). Ventilation à confirmer : non inclus dans ce devis.";
             $desc=$o['label'].' RGPD — '.$o[$issuer.'_line'];
@@ -92,6 +92,7 @@ function rgpd_qpdf(string $id,array $b,string $issuer,int $previous):array{
     $line=$p->lines[0];
     if(rgpd_qnorm(strip_tags((string)$line->desc))!==rgpd_qnorm($desc)||(float)$line->qty!==1.0||
         (int)round((float)$line->subprice*100)!==$o[$issuer]||(float)$line->tva_tx!==0.0||(float)$line->remise_percent!==0.0)throw new DomainException('proposal-lines');
+    if(!str_contains((string)$p->note_public,rgpd_quote_deposit_terms($o[$issuer])))throw new DomainException('proposal-payment-terms-review');
     if((int)$p->status===Propal::STATUS_DRAFT&&$p->valid($user,1)<=0)throw new RuntimeException('proposal-validate');
     $p=rgpd_qproposal($id.'-'.strtoupper($issuer));
     if(!$p||(int)$p->status!==Propal::STATUS_VALIDATED||(int)$p->id!==$previous)throw new RuntimeException('proposal-validate-check');

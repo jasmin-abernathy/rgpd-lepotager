@@ -17,6 +17,8 @@ function rgpd_quote_message(array $r,array $config,bool $test=false):array{
     $body=($test?"MODE TEST ADMINISTRATEUR — spécimens, aucune valeur commerciale.\n\n":"")."Bonjour,\n\nVous trouverez en pièces jointes les deux devis demandés à la suite de votre questionnaire RGPD :\n";
     $body.="• Le Potager du Web : ".$money($o['potager'])."\n• Prestadmin57 : ".$money($o['prestadmin'])."\nTotal : ".$money($o['total'])." TTC.\n\n";
     $body.="Chaque devis concerne uniquement la prestation de son émetteur. Cette demande ne constitue ni une acceptation, ni une commande, ni un paiement. Les deux documents ont la référence commune ".$r['id'].".\n";
+    $body.="À la signature de chaque devis, un acompte de ".RGPD_QUOTE_DEPOSIT_PERCENT." % de son montant TTC est à régler :\n";
+    $body.="• Le Potager du Web : ".$money(rgpd_quote_deposit($o['potager']))."\n• Prestadmin57 : ".$money(rgpd_quote_deposit($o['prestadmin']))."\nTotal des acomptes : ".$money(rgpd_quote_deposit($o['potager'])+rgpd_quote_deposit($o['prestadmin'])).". Le solde reste dû selon les modalités de la prestation. Rien à régler au stade de la demande de devis.\n";
     if(!empty($p['followup']))$body.="Votre demande de suivi annuel sera étudiée séparément ; elle n'est pas comprise dans ces devis.\n";
     $body.="\nPour une prestation sur mesure ou une précision sur le périmètre, répondez à ce message avant d'accepter les devis.\n\nLe Potager du Web et Prestadmin57\nhttps://rgpd.lepotager.org\n";
     $mime="--".$boundary."\r\nContent-Type: text/plain; charset=UTF-8\r\nContent-Transfer-Encoding: base64\r\n\r\n".chunk_split(base64_encode($body));

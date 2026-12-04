@@ -9,7 +9,7 @@ assert.match(js, /payDiagnostic\.hidden\s*=\s*!checkoutAvailable\s*\|\|\s*!direc
 assert.match(js, /status\.textContent = 'Redirection vers le paiement sécurisé…'/, 'click must display progress');
 assert.match(js, /return paymentError\('Complétez votre adresse de facturation/, 'failed billing validation must explain why');
 assert.match(js, /HTMLFormElement\.prototype\.submit\.call\(paymentForm\)/, 'payment must use native form submission');
-assert.match(html, /assets\/app\.js\?v=20261204-devis-test1/, 'script cache version must change');
+assert.match(html, /assets\/app\.js\?v=20261204-acompte1/, 'script cache version must change');
 console.log('Payment UI visibility, feedback, and checkout submission guards OK');
 
 const page = fs.readFileSync('index.part01.php', 'utf8');
@@ -71,3 +71,6 @@ assert.match(js, /if\(wantsQuote\)/, 'only quote requests send billing identity'
 assert.match(server, /rgpd_quote_recommend\(\$_POST\)/, 'server recomputes quote recommendation');
 assert.match(server, /rgpd_quote_enqueue\(\$quoteRef,\$payload\)/, 'quote queue used');
 console.log('Quote UI and server routing guards OK');
+
+assert.match(js, /Acompte à la signature \(20 %\) : 130 € \+ 68 €, soit 198 €/);
+assert.match(js, /Acompte à la signature \(20 %\) : 90 € \+ 48 €, soit 138 €/);

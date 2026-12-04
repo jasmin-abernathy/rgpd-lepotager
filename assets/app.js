@@ -325,7 +325,7 @@
     quoteFollowupOption.querySelector('input').disabled = !quote;
     if (pack) {
       const complete = r.code === 'Pack Complet 990 €';
-      quoteSplit.textContent = complete ? 'Le Potager du Web : 650 € · Prestadmin : 340 € · Total : 990 €.' : 'Le Potager du Web : 450 € · Prestadmin : 240 € · Total : 690 €.';
+      quoteSplit.textContent = complete ? 'Le Potager du Web : 650 € · Prestadmin : 340 € · Total : 990 €. Acompte à la signature (20 %) : 130 € + 68 €, soit 198 €.' : 'Le Potager du Web : 450 € · Prestadmin : 240 € · Total : 690 €. Acompte à la signature (20 %) : 90 € + 48 €, soit 138 €.';
       quoteFollowupLabel.textContent = complete ? 'Je souhaite aussi une proposition de suivi Renforcé (540 €/an au total, en supplément).' : 'Je souhaite aussi une proposition de suivi Essentiel (310 €/an au total, en supplément).';
     }
     paidDetails.hidden = !quote;
@@ -335,7 +335,7 @@
       field.setAttribute('aria-required', quote ? 'true' : 'false');
     });
     finalStepHeading.textContent = quote ? 'Vos coordonnées pour les deux devis' : 'Recevez une proposition pour votre situation';
-    finalStepHelp.textContent = quote ? 'Renseignez vos coordonnées une seule fois. Les deux devis à tarif fixe vous seront envoyés automatiquement par e-mail, sauf si une vérification est nécessaire. Aucun paiement.' : 'Vos réponses et votre e-mail seront transmis sans acompte ni engagement.';
+    finalStepHelp.textContent = quote ? 'Renseignez vos coordonnées une seule fois. Les deux devis à tarif fixe vous seront envoyés automatiquement par e-mail, sauf si une vérification est nécessaire. La demande est gratuite ; un acompte de 20 % sera dû lors de la signature de chaque devis.' : 'Vos réponses et votre e-mail seront transmis sans acompte ni engagement.';
     billingFieldsHelp.textContent = 'Adresse en France pour établir vos devis. Pour une adresse à l’étranger, décochez la demande de devis et envoyez une demande simple.';
     submit.textContent = quote ? 'Demander mes deux devis · gratuit' : (pack ? 'Demander une proposition sans devis · gratuit' : (r.code === 'Sur devis personnalisé' ? 'Demander un devis personnalisé · gratuit' : 'Être recontacté pour ce diagnostic · gratuit'));
     return quote;
