@@ -11,6 +11,17 @@ try{
         $path=$dir.'/'.$issuer.'.pdf';file_put_contents($path,"%PDF-1.4\n".str_repeat($issuer,40));
         $r['issuers'][$issuer]=['state'=>'pdf','proposal_id'=>1,'amount_cents'=>$amount,'pdf'=>$path,'pdf_sha256'=>hash_file('sha256',$path)];
     }
+    foreach(['direct','potager','prestadmin'] as $source){
+        foreach([false,true] as $isTest){
+            $sample=$r;$sample['payload']['source']=$source;$sample['test']=$isTest;
+            [$recipient,$subject,$mime,$headers]=rgpd_quote_message($sample,$c,$isTest);
+            must($recipient==='client@example.test','reply list does not change recipient');
+            must(preg_match('/^Reply-To: potager@example\.test, prestadmin@example\.test\r?$/m',$headers)===1,'both reply addresses for every source and mode');
+            must(!preg_match('/^(Cc|Bcc):/mi',$headers),'no automatic copy');
+        }
+    }
+    $invalid=$c;$invalid['prestadmin_email']="bad@example.test\r\nBcc: other@example.test";
+    try{rgpd_quote_message($r,$invalid);throw new RuntimeException('invalid reply accepted');}catch(DomainException $e){must($e->getMessage()==='delivery-address','invalid second reply blocked');}
     $test=$r;$test['test']=true;
     [$plain,$html]=rgpd_quote_email_content($test,true);
     must(str_contains($plain,'MODE TEST')&&str_contains($html,'MODE TEST'),'test banner both versions');

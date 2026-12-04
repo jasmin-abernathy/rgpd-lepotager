@@ -10,8 +10,9 @@ function rgpd_quote_message(array $r,array $config,bool $test=false):array{
     if(!rgpd_quote_pdf_pair($r)||!rgpd_quote_valid_id($r['id']??'')||!rgpd_quote_auto_allowed($r['payload']??[]))throw new DomainException('delivery-scope');
     $p=$r['payload'];$o=rgpd_quote_catalog()[$p['offer']];
     $to=$p['email']??'';$from=$config['from_email']??'';
-    $reply=($p['source']??'')==='prestadmin'?($config['prestadmin_email']??''):($config['potager_email']??'');
-    foreach([$to,$from,$reply] as $email)if(!is_string($email)||!filter_var($email,FILTER_VALIDATE_EMAIL)||preg_match('/[\r\n]/',$email))throw new DomainException('delivery-address');
+    $replyAddresses=[$config['potager_email']??'',$config['prestadmin_email']??''];
+    foreach(array_merge([$to,$from],$replyAddresses) as $email)if(!is_string($email)||!filter_var($email,FILTER_VALIDATE_EMAIL)||preg_match('/[\r\n]/',$email))throw new DomainException('delivery-address');
+    $reply=implode(', ',array_values(array_unique($replyAddresses)));
     $boundary='rgpd_'.bin2hex(random_bytes(24));
     $subject=($test?'[TEST — sans valeur commerciale] ':'').'Vos deux devis RGPD — '.$o['label'];
     [$plain,$html]=rgpd_quote_email_content($r,$test);

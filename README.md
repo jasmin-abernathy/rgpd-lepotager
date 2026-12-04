@@ -142,3 +142,5 @@ Les devis RGPD et les spécimens administrateur utilisent le même modèle natif
 ### Présentation de l'e-mail transactionnel des devis
 
 Le corps du message est généré par `includes/quote-email.php` (HTML responsive à styles inline et version texte accessible, même contenu commercial). Le MIME `multipart/mixed` contient un `multipart/alternative` suivi des deux PDF. Palette RGPD/Potager et Prestadmin, montants par émetteur, total TTC, acompte et solde, prochaine étape et référence. Aucun pixel de suivi, image distante ni bouton de paiement. La mention test n'apparaît qu'en mode test. Destinataires, pièces jointes, contrôles et idempotence inchangés.
+
+Les réponses aux e-mails de devis sont adressées aux deux prestataires (`Reply-To: contact@lepotager.org, contact@prestadmin57.fr` en production), quel que soit le site d'origine. Le destinataire initial reste le prospect (ou l'administrateur en mode test), sans copie automatique.
