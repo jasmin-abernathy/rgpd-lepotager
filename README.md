@@ -134,3 +134,7 @@ Accès privé par code e-mail sur /test-devis.php (destinataire autorisé : jasm
 ## Acompte sur les devis RGPD
 
 La demande de devis reste gratuite. A la signature de chaque devis de prestation, acompte de 20 % TTC au bénéfice de son propre émetteur ; le solde de 80 % est indiqué sans échéance supplémentaire inventée. Les devis Essentiel prévoient 90 € (Potager) + 48 € (Prestadmin), les devis Complet 130 € + 68 €. Même texte sur les PDF réels et de test, et montants dans le mail. Le diagnostic prépayé à 150 € reste inchangé. Pas de paiement ou facture d'acompte automatique ; les offres sur mesure restent préparées manuellement. Les devis déjà émis ne sont pas modifiés.
+
+### Modèles Dolibarr
+
+Les devis RGPD et les spécimens administrateur utilisent le même modèle natif sélectionné dans chaque Dolibarr. Cyan est pris en charge pour les deux émetteurs ; le modèle `potagerdevis` (module personnalisé `potagerfacture`, gestion-lepotager) est aussi autorisé pour le Potager. Tout autre modèle exige une revue préalable. Le test utilise toujours un tiers fictif et une transaction en lecture seule. La sélection du modèle est propre à chaque instance ; aucun changement chez Prestadmin.

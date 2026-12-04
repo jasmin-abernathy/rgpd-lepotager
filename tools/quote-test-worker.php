@@ -4,6 +4,7 @@ if(PHP_SAPI!=='cli'){http_response_code(404);exit;}
 define('RGPD_QUOTE_BOOTSTRAP',true);
 require __DIR__.'/../includes/quote-test.php';
 require __DIR__.'/../includes/quote-delivery.php';
+require_once __DIR__.'/../includes/quote-model.php';
 $issuer=$argv[1]??'';$mode=$argv[2]??'check';
 if(!in_array($issuer,['potager','prestadmin'],true)||!in_array($mode,['check','run'],true))exit(2);
 umask(0077);
@@ -15,12 +16,12 @@ try{
     require_once DOL_DOCUMENT_ROOT.'/societe/class/societe.class.php';
     require_once DOL_DOCUMENT_ROOT.'/comm/propal/class/propal.class.php';
     require_once DOL_DOCUMENT_ROOT.'/core/class/hookmanager.class.php';
-    require_once DOL_DOCUMENT_ROOT.'/core/modules/propale/doc/pdf_cyan.modules.php';
-    if(DOL_DOCUMENT_ROOT!==$root||DOL_VERSION!=='24.0.4'||(int)$conf->entity!==1||$conf->currency!=='EUR'||getDolGlobalString('FACTURE_TVAOPTION')!=='0'||getDolGlobalString('PROPALE_ADDON_PDF','cyan')!=='cyan')throw new RuntimeException('instance');
+    if(DOL_DOCUMENT_ROOT!==$root||DOL_VERSION!=='24.0.4'||(int)$conf->entity!==1||$conf->currency!=='EUR'||getDolGlobalString('FACTURE_TVAOPTION')!=='0')throw new RuntimeException('instance');
     $expected=$issuer==='potager'?'80808739900032':'94432691700019';
     if(preg_replace('/\D/','',(string)$mysoc->idprof2)!==$expected)throw new RuntimeException('issuer');
     $conf->global->MAIN_DISABLE_ALL_MAILS=1;
     $langs->setDefaultLang('fr_FR');
+    rgpd_quote_pdf_model($issuer);
     // No hooks, no persisted third party, no native create/validate, no production document directory.
     class RGPDTestPropal extends Propal {
         public function fetch_thirdparty($force_thirdparty_id=0){return 1;}
@@ -63,7 +64,7 @@ try{
                 $p->lines=[$line];$p->total_ht=$line->total_ht;$p->total_ttc=$line->total_ttc;$p->total_tva=0;
                 if(!$db->query('START TRANSACTION READ ONLY'))throw new RuntimeException('readonly');
                 try{
-                    $model=new pdf_cyan($db);$model->watermark='TEST — SPECIMEN';
+                    $model=rgpd_quote_specimen_model($issuer,$db);$model->watermark='TEST — SPECIMEN';
                     if($model->write_file($p,$langs)<1)throw new RuntimeException('specimen-pdf');
                 }finally{$db->query('ROLLBACK');}
                 $pdf=$dir.'/SPECIMEN.pdf';chmod($pdf,0600);

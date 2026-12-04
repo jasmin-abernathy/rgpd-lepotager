@@ -3,6 +3,7 @@ declare(strict_types=1);
 if(PHP_SAPI!=='cli'){http_response_code(404);exit;}
 if(!defined('RGPD_QUOTE_BOOTSTRAP'))define('RGPD_QUOTE_BOOTSTRAP',true);
 require_once __DIR__.'/quote-runtime.php';
+require_once __DIR__.'/quote-model.php';
 function rgpd_qnorm(string $s):string{return mb_strtolower(trim(preg_replace('/\s+/u',' ',$s)??''),'UTF-8');}
 function rgpd_qsql(string $s):string{global $db;return "'".$db->escape($s)."'";}
 function rgpd_qquery(string $sql){global $db;$q=$db->query($sql);if(!$q)throw new RuntimeException('native-query');return $q;}
@@ -96,7 +97,7 @@ function rgpd_qpdf(string $id,array $b,string $issuer,int $previous):array{
     if((int)$p->status===Propal::STATUS_DRAFT&&$p->valid($user,1)<=0)throw new RuntimeException('proposal-validate');
     $p=rgpd_qproposal($id.'-'.strtoupper($issuer));
     if(!$p||(int)$p->status!==Propal::STATUS_VALIDATED||(int)$p->id!==$previous)throw new RuntimeException('proposal-validate-check');
-    if($p->generateDocument('',$langs)<1)throw new RuntimeException('proposal-pdf');
+    if($p->generateDocument(rgpd_quote_pdf_model($issuer),$langs)<1)throw new RuntimeException('proposal-pdf');
     $ref=dol_sanitizeFileName($p->ref);
     $root=realpath($conf->propal->multidir_output[$p->entity]);
     $pdf=realpath($root.'/'.$ref.'/'.$ref.'.pdf');
