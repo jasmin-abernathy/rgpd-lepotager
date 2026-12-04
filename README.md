@@ -138,3 +138,7 @@ La demande de devis reste gratuite. A la signature de chaque devis de prestation
 ### Modèles Dolibarr
 
 Les devis RGPD et les spécimens administrateur utilisent le même modèle natif sélectionné dans chaque Dolibarr. Cyan est pris en charge pour les deux émetteurs ; `potagerdevis` (module `potagerfacture`) est aussi autorisé pour le Potager et `prestadmindevis` (module `prestadminfacture`) pour Prestadmin. Tout autre modèle exige une revue préalable. Le test utilise toujours un tiers fictif et une transaction en lecture seule. La sélection du modèle est propre à chaque instance.
+
+### Présentation de l'e-mail transactionnel des devis
+
+Le corps du message est généré par `includes/quote-email.php` (HTML responsive à styles inline et version texte accessible, même contenu commercial). Le MIME `multipart/mixed` contient un `multipart/alternative` suivi des deux PDF. Palette RGPD/Potager et Prestadmin, montants par émetteur, total TTC, acompte et solde, prochaine étape et référence. Aucun pixel de suivi, image distante ni bouton de paiement. La mention test n'apparaît qu'en mode test. Destinataires, pièces jointes, contrôles et idempotence inchangés.

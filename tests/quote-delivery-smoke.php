@@ -11,12 +11,29 @@ try{
         $path=$dir.'/'.$issuer.'.pdf';file_put_contents($path,"%PDF-1.4\n".str_repeat($issuer,40));
         $r['issuers'][$issuer]=['state'=>'pdf','proposal_id'=>1,'amount_cents'=>$amount,'pdf'=>$path,'pdf_sha256'=>hash_file('sha256',$path)];
     }
+    $test=$r;$test['test']=true;
+    [$plain,$html]=rgpd_quote_email_content($test,true);
+    must(str_contains($plain,'MODE TEST')&&str_contains($html,'MODE TEST'),'test banner both versions');
+    must(str_contains($html,'#274b3a')&&str_contains($html,'#9d2941'),'brand colors');
+    must(!preg_match('/<(script|img|iframe|form)\b/i',$html),'no active or remote media');
+    $complete=$r;$complete['payload']['offer']='complet';$complete['payload']['followup']=false;
+    foreach(rgpd_quote_email_content($complete,false) as $content){
+        must(str_contains($content,'990,00 €')&&str_contains($content,'198,00 €')&&str_contains($content,'130,00 €')&&str_contains($content,'68,00 €')&&str_contains($content,'792,00 €'),'complete figures');
+        must(!str_contains($content,'suivi annuel')&&!str_contains($content,'MODE TEST'),'optional copy excluded');
+    }
     $writes=[];$calls=0;$persist=function($x)use(&$writes){$writes[]=$x;};
     $send=function($to,$subject,$body,$headers)use(&$calls){
         $calls++;must($to==='client@example.test','recipient');must(substr_count($body,'Content-Type: application/pdf')===2,'two attachments');
         must(str_contains($headers,'multipart/mixed'),'mime');
-        $parts=explode("\r\n\r\n",$body,3);$plain=base64_decode(explode("\r\n--",$parts[1],2)[0]);
-        must(str_contains($plain,'138,00 €')&&str_contains($plain,'90,00 €')&&str_contains($plain,'48,00 €'),'deposit amounts in email');return true;
+        must(substr_count($body,'Content-Type: multipart/alternative')===1,'nested alternative');
+        foreach(['plain','html'] as $format){
+            must(preg_match('/Content-Type: text\/'.$format.'; charset=UTF-8\r\nContent-Transfer-Encoding: base64\r\n\r\n([A-Za-z0-9+\/=\r\n]+)\r\n--rgpd_alt_/',$body,$matches)===1,'body part '.$format);
+            $content=base64_decode($matches[1],true);
+            must(is_string($content)&&str_contains($content,'138,00 €')&&str_contains($content,'90,00 €')&&str_contains($content,'48,00 €')&&str_contains($content,'552,00 €'),'deposit and balance amounts '.$format);
+            must(!str_contains($content,'MODE TEST'),'no test banner in live email');
+            must(str_contains($content,'suivi annuel'),'followup details');
+        }
+        return true;
     };
     $partial=$r;$partial['issuers']['potager']['state']='ready';
     must(rgpd_quote_deliver($partial,$c,$persist,$send)===$partial&&$calls===0,'no partial send');
